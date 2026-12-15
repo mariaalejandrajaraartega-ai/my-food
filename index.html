@@ -195,41 +195,31 @@
     </header>
 
     <!-- ==================== VISTA 1: HOY / REGISTRO DIARIO ==================== -->
-          <div class="flex items-center gap-2.5">
-            <button
-              type="button"
-              id="calcToggleBtn"
-              onclick="toggleCalculator()"
-              aria-expanded="false"
-              aria-controls="calcPanel"
-              class="flex-1 flex items-center justify-between gap-2.5 text-left py-1 pr-1 rounded-2xl active:bg-blush-50/70 transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blush-500 to-blush-600 text-white flex items-center justify-center shadow-xs shrink-0">
-                  <i class="fa-solid fa-calculator text-sm"></i>
-                </span>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-2">
-                    <span class="text-sm font-bold text-blush-950">Calculadora Táctil</span>
-                    <span id="calcStatusChip" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blush-100 text-blush-700">
-                      Toca para abrir
-                    </span>
-                  </div>
-                  <p class="text-[11px] text-blush-500 truncate">
-                    Porciones y unidades de tu despensa
-                  </p>
-                </div>
-              </div>
-              <span class="w-8 h-8 rounded-full bg-blush-50 border border-blush-200/80 text-blush-700 flex items-center justify-center shrink-0">
-                <i id="calcChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
-              </span>
-            </button>
+    <main id="view-today" class="space-y-4">
 
+      <!-- Resumen diario único dentro de la pestaña Hoy -->
+      <section class="glass-card rounded-3xl p-4 space-y-3.5" aria-label="Resumen diario">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
             <button
               type="button"
-              onclick="addCalcItemToDay()"
-              class="px-3.5 py-2 rounded-2xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold shadow-xs active:scale-95 transition shrink-0 flex items-center gap-1">
-              <i class="fa-solid fa-plus text-[11px]"></i>
-              <span>Sumar</span>
+              onclick="changeSelectedDate(-1)"
+              aria-label="Día anterior"
+              class="w-8 h-8 rounded-xl bg-blush-50 hover:bg-blush-100 border border-blush-200/80 text-blush-700 flex items-center justify-center active:scale-95 transition">
+              <i class="fa-solid fa-chevron-left text-xs"></i>
+            </button>
+            <input
+              type="date"
+              id="datePickerInput"
+              onchange="onDatePickerChange(event)"
+              class="rounded-xl border border-blush-200 bg-white px-2.5 py-1.5 text-xs font-bold text-blush-950 focus:outline-none focus:ring-2 focus:ring-blush-400"
+            />
+            <button
+              type="button"
+              onclick="changeSelectedDate(1)"
+              aria-label="Día siguiente"
+              class="w-8 h-8 rounded-xl bg-blush-50 hover:bg-blush-100 border border-blush-200/80 text-blush-700 flex items-center justify-center active:scale-95 transition">
+              <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
           </div>
 
@@ -298,7 +288,7 @@
         </div>
       </section>
 
-      <!-- CALCULADORA TÁCTIL COLAPSABLE (INICIA PLEGADA PARA PRIORIZAR DESAYUNO, ALMUERZO Y SNACKS) -->
+      <!-- CALCULADORA TÁCTIL COLAPSABLE (ÚNICA EN HOY, INICIA PLEGADA PARA PRIORIZAR LAS COMIDAS) -->
       <section class="glass-card rounded-3xl p-4" aria-label="Calculadora táctil">
         <div class="flex items-center justify-between gap-2">
           <button
@@ -316,7 +306,7 @@
                 <div class="flex items-center gap-2">
                   <span class="text-sm font-extrabold text-blush-950">Calculadora Táctil</span>
                   <span id="calcStatusChip" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blush-100 text-blush-700">
-                    Plegrade · Toca para abrir
+                    Plegada · Toca para abrir
                   </span>
                 </div>
                 <p class="text-[11px] text-blush-500 truncate">
@@ -409,7 +399,7 @@
                 </div>
               </div>
 
-              <!-- Elegir comida y agregar -->
+              <!-- Elegir comida (Desayuno, Almuerzo, Cena, Snacks) y agregar -->
               <div class="flex gap-2">
                 <select
                   id="calcMealSelect"
@@ -417,6 +407,7 @@
                   class="w-36 rounded-2xl border border-blush-200 bg-white px-3 py-2.5 text-xs font-bold text-blush-900 focus:outline-none focus:ring-2 focus:ring-blush-400">
                   <option value="Desayuno">Desayuno</option>
                   <option value="Almuerzo">Almuerzo</option>
+                  <option value="Cena">Cena</option>
                   <option value="Snacks">Snacks</option>
                 </select>
                 <button
@@ -432,7 +423,7 @@
         </div>
       </section>
 
-      <!-- SECCIONES DE COMIDAS: DESAYUNO, ALMUERZO Y SNACKS -->
+      <!-- SECCIONES DE COMIDAS: DESAYUNO, ALMUERZO, CENA Y SNACKS -->
       <section id="mealsSections" class="space-y-3.5" aria-label="Comidas del día"></section>
     </main>
 
@@ -842,7 +833,7 @@
       fat: 54
     };
 
-    const MEAL_SLOTS = ['Desayuno', 'Almuerzo', 'Snacks'];
+    const MEAL_SLOTS = ['Desayuno', 'Almuerzo', 'Cena', 'Snacks'];
 
     // Archivo de miniatura exacta de Aleja y respaldo SVG close-up fiel a su retrato
     const PRIMARY_AVATAR_FILE = 'image_e952d1.png';
@@ -1099,11 +1090,12 @@
     function getDayEntries(dateStr) {
       const bucket = state.days[dateStr];
       if (!bucket || typeof bucket !== 'object') {
-        return { Desayuno: [], Almuerzo: [], Snacks: [] };
+        return { Desayuno: [], Almuerzo: [], Cena: [], Snacks: [] };
       }
       return {
         Desayuno: Array.isArray(bucket.Desayuno) ? bucket.Desayuno : [],
         Almuerzo: Array.isArray(bucket.Almuerzo) ? bucket.Almuerzo : [],
+        Cena: Array.isArray(bucket.Cena) ? bucket.Cena : [],
         Snacks: Array.isArray(bucket.Snacks) ? bucket.Snacks : []
       };
     }
@@ -1120,7 +1112,7 @@
 
     function getDayTotals(dateStr) {
       const slots = getDayEntries(dateStr);
-      const all = [...slots.Desayuno, ...slots.Almuerzo, ...slots.Snacks];
+      const all = [...slots.Desayuno, ...slots.Almuerzo, ...slots.Cena, ...slots.Snacks];
       return {
         slots,
         totals: sumEntries(all),
@@ -1308,7 +1300,7 @@
       const m = calcMacrosForFood(food, qty);
 
       if (!state.days[dateStr]) {
-        state.days[dateStr] = { Desayuno: [], Almuerzo: [], Snacks: [] };
+        state.days[dateStr] = { Desayuno: [], Almuerzo: [], Cena: [], Snacks: [] };
       }
       if (!Array.isArray(state.days[dateStr][slot])) {
         state.days[dateStr][slot] = [];
@@ -1405,14 +1397,14 @@
       document.getElementById('todayCarbBar').style.width = `${g.carb > 0 ? Math.min(100, (totals.carb / g.carb) * 100) : 0}%`;
       document.getElementById('todayProtBar').style.width = `${g.prot > 0 ? Math.min(100, (totals.prot / g.prot) * 100) : 0}%`;
       document.getElementById('todayFatBar').style.width = `${g.fat > 0 ? Math.min(100, (totals.fat / g.fat) * 100) : 0}%`;
-
-      // Secciones de Desayuno, Almuerzo y Snacks
+      // Secciones de Desayuno, Almuerzo, Cena y Snacks
       const container = document.getElementById('mealsSections');
       if (!container) return;
 
       const icons = {
         Desayuno: 'fa-mug-saucer',
         Almuerzo: 'fa-bowl-food',
+        Cena: 'fa-moon',
         Snacks: 'fa-apple-whole'
       };
 
