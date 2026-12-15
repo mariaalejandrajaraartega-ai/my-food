@@ -1,549 +1,2154 @@
-<!-- ... existing code ... -->
-        .card-glass {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(251, 207, 232, 0.85);
-            box-shadow: 0 10px 30px -12px rgba(190, 24, 93, 0.12);
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hola Aleja" />
+  <meta name="theme-color" content="#fdf2f8" />
+  <title>Hola Aleja · Macros & Bienestar</title>
+
+  <!-- Tipografía elegante estilo iOS (SF Pro + Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS para diseño fluido y responsivo -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Rounded"', '"Plus Jakarta Sans"', 'sans-serif']
+          },
+          colors: {
+            blush: {
+              50: '#fff9fb',
+              100: '#fdf0f5',
+              200: '#fadce8',
+              300: '#f5bdd5',
+              400: '#ea8eb7',
+              500: '#d96298',
+              600: '#be417b',
+              700: '#9d2f63',
+              800: '#822852',
+              900: '#6c2446',
+              950: '#410e26'
+            }
+          }
         }
+      }
+    };
+  </script>
 
-        /* Transición suave para plegar o desplegar la calculadora táctil */
-        .collapsible-panel {
-            display: grid;
-            grid-template-rows: 0fr;
-            opacity: 0;
-            transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-        }
-        .collapsible-panel.is-open {
-            grid-template-rows: 1fr;
-            opacity: 1;
-        }
-        .collapsible-inner {
-            overflow: hidden;
-            min-height: 0;
-        }
+  <!-- Iconos FontAwesome para interfaz móvil intuitiva -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
-        .tab-btn {
-<!-- ... existing code ... -->
-                    </div>
-                </div>
-            </section>
+  <style>
+    /* Estilos base y estética girly elegante estilo iOS en tonos rosa rubor, champagne y baya */
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
-            <!-- CALCULADORA TÁCTIL DESPLEGABLE (INICIA CONTRAÍDA PARA PRIORIZAR DESAYUNO, ALMUERZOS Y SNACKS) -->
-            <section class="card-glass rounded-3xl p-4 sm:p-5" aria-label="Calculadora táctil rápida">
-                <div class="flex items-center justify-between gap-2">
-                    <button
-                        type="button"
-                        id="toggleCalcBtn"
-                        onclick="toggleCalculatorPanel()"
-                        aria-expanded="false"
-                        aria-controls="tactileCalcPanel"
-                        class="flex-1 flex items-center justify-between gap-3 text-left p-2 -m-2 rounded-2xl active:bg-rose-50/90 transition">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-sm shrink-0">
-                                <i class="fa-solid fa-calculator text-sm"></i>
-                            </span>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h2 class="text-sm font-extrabold text-rose-950">Calculadora Táctil</h2>
-                                    <span id="calcSummaryBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100/90 text-rose-700 truncate max-w-[180px]">
-                                        Toca para abrir
-                                    </span>
-                                </div>
-                                <p class="text-[11px] text-rose-500 truncate">
-                                    Calcula porciones exactas y envíalas a tu comida
-                                </p>
-                            </div>
-                        </div>
-                        <span class="w-8 h-8 rounded-full bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0 transition-transform duration-200" id="calcChevronWrap">
-                            <i id="calcChevronIcon" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
-                        </span>
-                    </button>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-                    <button
-                        type="button"
-                        id="quickAddCalcTopBtn"
-                        onclick="addCalcToMeal()"
-                        title="Agregar al día"
-                        class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm hover:bg-rose-700 active:scale-95 transition shrink-0 flex items-center gap-1">
-                        <i class="fa-solid fa-plus text-[11px]"></i>
-                        <span>Sumar</span>
-                    </button>
-                </div>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Rounded", "Plus Jakarta Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.011em;
+      background:
+        radial-gradient(circle at 10% 6%, rgba(250, 214, 230, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 92% 12%, rgba(245, 194, 218, 0.35) 0%, transparent 42%),
+        radial-gradient(circle at 50% 98%, rgba(253, 232, 241, 0.55) 0%, transparent 52%),
+        linear-gradient(180deg, #fffafc 0%, #fdf2f7 52%, #fff8fb 100%);
+      color: #410e26;
+      overflow-x: hidden;
+    }
 
-                <div id="tactileCalcPanel" class="collapsible-panel">
-                    <div class="collapsible-inner">
-                        <div class="pt-4 mt-3 border-t border-rose-100 space-y-3.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Ajuste de porción</span>
-                                <button type="button" onclick="resetCalcAmount()" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded-lg hover:bg-rose-50 transition">
-                                    <i class="fa-solid fa-rotate-left mr-1"></i>Reiniciar
-                                </button>
-                            </div>
+    /* Superficie translúcida tipo cristal iOS refinado */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(250, 220, 232, 0.85);
+      box-shadow: 0 10px 30px -16px rgba(157, 47, 99, 0.14), 0 1px 2px rgba(157, 47, 99, 0.04);
+    }
 
-                            <!-- Selector de alimento -->
-                            <div>
-                                <label for="calcFoodSelect" class="block text-xs font-bold text-rose-800 mb-1.5">Alimento</label>
-                                <select id="calcFoodSelect" onchange="onCalcFoodChange()" class="w-full rounded-2xl border border-rose-200 bg-white/95 px-3.5 py-2.5 text-sm font-semibold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-400">
-                                </select>
-                            </div>
+    /* Marco circular elegante para la miniatura de Aleja */
+    .avatar-ring {
+      background: linear-gradient(135deg, #f9a8d4 0%, #f472b6 50%, #fbcfe8 100%);
+      padding: 2.5px;
+      box-shadow: 0 8px 20px -6px rgba(190, 65, 123, 0.32);
+    }
 
-                            <!-- Presets rápidos del alimento -->
-                            <div id="calcPresetsRow" class="flex flex-wrap gap-1.5"></div>
+    /* Transición suave para desplegar o plegar la calculadora táctil */
+    .calc-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
 
-                            <!-- Cantidad táctil + teclado numérico -->
-                            <div class="grid grid-cols-12 gap-2.5 items-center">
-                                <button type="button" onclick="stepCalcAmount(-1)" class="col-span-3 h-12 rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-95 border border-rose-200 text-rose-800 font-extrabold text-lg transition flex items-center justify-center">
-                                    <i class="fa-solid fa-minus"></i>
-                                </button>
-                                <div class="col-span-6 relative">
-                                    <input
-                                        type="number"
-                                        id="calcAmountInput"
-                                        inputmode="decimal"
-                                        step="any"
-                                        min="0"
-                                        oninput="onCalcAmountInput()"
-                                        class="w-full h-12 rounded-2xl border border-rose-200 bg-white px-3 pr-14 text-center text-base font-extrabold text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-400"
-                                    />
-                                    <span id="calcUnitLabel" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-rose-500 pointer-events-none">g</span>
-                                </div>
-                                <button type="button" onclick="stepCalcAmount(1)" class="col-span-3 h-12 rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-95 border border-rose-200 text-rose-800 font-extrabold text-lg transition flex items-center justify-center">
-                                    <i class="fa-solid fa-plus"></i>
-                                </button>
-                            </div>
+    .calc-collapse.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
 
-                            <!-- Resultado calculado en tiempo real -->
-                            <div class="rounded-2xl bg-gradient-to-r from-rose-50/95 via-pink-50/90 to-rose-50/95 border border-rose-200/80 p-3">
-                                <div class="grid grid-cols-4 gap-2 text-center">
-                                    <div class="bg-white/90 rounded-xl py-2 px-1 border border-rose-100">
-                                        <div id="calcResKcal" class="text-sm font-extrabold text-rose-950">0</div>
-                                        <div class="text-[10px] font-semibold text-rose-500">kcal</div>
-                                    </div>
-                                    <div class="bg-white/90 rounded-xl py-2 px-1 border border-rose-100">
-                                        <div id="calcResProt" class="text-sm font-extrabold text-pink-700">0g</div>
-                                        <div class="text-[10px] font-semibold text-pink-500">Prot</div>
-                                    </div>
-                                    <div class="bg-white/90 rounded-xl py-2 px-1 border border-rose-100">
-                                        <div id="calcResCarb" class="text-sm font-extrabold text-fuchsia-700">0g</div>
-                                        <div class="text-[10px] font-semibold text-fuchsia-500">Carbs</div>
-                                    </div>
-                                    <div class="bg-white/90 rounded-xl py-2 px-1 border border-rose-100">
-                                        <div id="calcResFat" class="text-sm font-extrabold text-amber-700">0g</div>
-                                        <div class="text-[10px] font-semibold text-amber-600">Grasa</div>
-                                    </div>
-                                </div>
-                            </div>
+    .calc-collapse-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
 
-                            <!-- Destino de comida y botón principal de agregar -->
-                            <div class="flex flex-col sm:flex-row gap-2">
-                                <select id="calcMealSelect" class="sm:w-44 rounded-2xl border border-rose-200 bg-white px-3 py-2.5 text-xs font-bold text-rose-900 focus:outline-none focus:ring-2 focus:ring-rose-400">
-                                    <option value="Desayuno">Desayuno</option>
-                                    <option value="Almuerzos">Almuerzos</option>
-                                    <option value="Snacks">Snacks</option>
-                                </select>
-                                <button type="button" onclick="addCalcToMeal()" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-rose-500/20 hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
-                                    <i class="fa-solid fa-circle-plus"></i>
-                                    <span>Agregar a comida</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+    /* Barra de progreso de macros */
+    .macro-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(250, 220, 232, 0.75);
+      overflow: hidden;
+    }
 
-            <!-- COMIDAS DEL DÍA: DESAYUNO, ALMUERZOS Y SNACKS -->
-            <section id="mealsContainer" class="space-y-4" aria-label="Comidas del día">
-                <!-- Se renderizan dinámicamente Desayuno, Almuerzos y Snacks -->
-            </section>
-        </main>
-<!-- ... existing code ... -->
-                    <div id="measurementsList" class="space-y-2.5"></div>
-                </div>
-            </section>
+    .macro-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-            <!-- RESPALDO JSON LOCAL (EXPORTAR, COPIAR Y RESTAURAR) -->
-            <section class="card-glass rounded-3xl p-4 sm:p-5 space-y-3.5" aria-label="Respaldo de datos en JSON">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <h2 class="text-base font-extrabold text-rose-950 flex items-center gap-2">
-                            <i class="fa-solid fa-cloud-arrow-down text-rose-500"></i>
-                            Respaldo de datos (JSON)
-                        </h2>
-                        <p class="text-xs text-rose-500 mt-0.5">
-                            Guarda una copia de tus días, promedios, despensa y medidas por si limpias Safari o cambias de navegador.
-                        </p>
-                    </div>
-                    <button type="button" onclick="openBackupModal()" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition shrink-0">
-                        <i class="fa-solid fa-file-export mr-1"></i>Gestionar
-                    </button>
-                </div>
+    /* Pestañas inferiores estilo iOS */
+    .bottom-nav {
+      padding-bottom: calc(10px + var(--safe-bottom));
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-top: 1px solid rgba(250, 220, 232, 0.85);
+    }
 
-                <div class="grid grid-cols-3 gap-2">
-                    <button type="button" onclick="downloadJsonBackup()" class="py-2.5 px-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-bold shadow-sm hover:opacity-95 active:scale-95 transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-download"></i>
-                        <span>Descargar</span>
-                    </button>
-                    <button type="button" onclick="copyJsonBackupToClipboard()" class="py-2.5 px-2.5 rounded-2xl bg-white border border-rose-200 text-rose-800 text-xs font-bold hover:bg-rose-50 active:scale-95 transition flex items-center justify-center gap-1.5">
-                        <i class="fa-regular fa-copy"></i>
-                        <span>Copiar</span>
-                    </button>
-                    <button type="button" onclick="openBackupModal('import')" class="py-2.5 px-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold hover:bg-rose-100 active:scale-95 transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-file-import"></i>
-                        <span>Restaurar</span>
-                    </button>
-                </div>
-            </section>
+    .top-safe {
+      padding-top: calc(14px + var(--safe-top));
+    }
+
+    /* Evita zoom accidental en inputs de iOS */
+    input, select, textarea {
+      font-size: 16px;
+    }
+
+    @media (min-width: 640px) {
+      input, select, textarea {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body class="pb-28">
+
+  <!-- CONTENEDOR PRINCIPAL MÓVIL/ESCRITORIO -->
+  <div class="max-w-xl mx-auto px-4 top-safe">
+
+    <!-- ENCABEZADO ELEGANTE ESTILO IOS: SOLO MINIATURA DE ALEJA Y "HOLA ALEJA" -->
+    <header class="glass-card rounded-[28px] px-4 py-3.5 mb-4 flex items-center justify-between gap-3.5">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <!-- Miniatura circular limpia de Aleja -->
+        <button
+          type="button"
+          onclick="switchTab('profile')"
+          title="Ver perfil y miniatura de Aleja"
+          class="avatar-ring relative w-16 h-16 rounded-full shrink-0 active:scale-95 transition">
+          <div class="w-full h-full rounded-full overflow-hidden bg-[#f9c6e0]">
+            <img
+              id="headerAvatarImg"
+              src="image_e952d1.png"
+              onerror="handleAvatarImgError(this)"
+              alt="Aleja"
+              class="w-full h-full object-cover object-center scale-[1.06]"
+            />
+          </div>
+          <span class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-white shadow-xs" aria-hidden="true"></span>
+        </button>
+
+        <div class="min-w-0">
+          <h1 class="text-[22px] sm:text-2xl font-bold tracking-tight text-blush-950 leading-tight truncate">
+            Hola Aleja
+          </h1>
+          <p class="text-xs font-medium text-blush-600/90 truncate mt-0.5">
+            Meta: <strong id="headerGoalSummary" class="font-semibold text-blush-800">1630 kcal · 160g C · 125g P · 54g G</strong>
+          </p>
         </div>
-    </div>
+      </div>
 
-    <!-- MODAL DE RESPALDO Y RESTAURACIÓN JSON -->
-    <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-rose-950/45 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
-        <div class="card-glass w-full max-w-lg rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between gap-2 border-b border-rose-100 pb-3">
-                <div>
-                    <h3 id="backupModalTitle" class="text-base font-extrabold text-rose-950">Respaldo y Restauración JSON</h3>
-                    <p class="text-xs text-rose-500">Exporta o pega aquí tu respaldo para recuperar tus datos locales.</p>
+      <!-- Botón minimalista de respaldo JSON -->
+      <button
+        type="button"
+        onclick="openBackupModal('export')"
+        aria-label="Respaldar o restaurar datos"
+        class="w-10 h-10 rounded-full bg-blush-50/90 hover:bg-blush-100 border border-blush-200/80 text-blush-700 flex items-center justify-center shrink-0 active:scale-95 transition">
+        <i class="fa-solid fa-cloud-arrow-down text-sm"></i>
+      </button>
+    </header>
+
+    <!-- ==================== VISTA 1: HOY / REGISTRO DIARIO ==================== -->
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              id="calcToggleBtn"
+              onclick="toggleCalculator()"
+              aria-expanded="false"
+              aria-controls="calcPanel"
+              class="flex-1 flex items-center justify-between gap-2.5 text-left py-1 pr-1 rounded-2xl active:bg-blush-50/70 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blush-500 to-blush-600 text-white flex items-center justify-center shadow-xs shrink-0">
+                  <i class="fa-solid fa-calculator text-sm"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-blush-950">Calculadora Táctil</span>
+                    <span id="calcStatusChip" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blush-100 text-blush-700">
+                      Toca para abrir
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-blush-500 truncate">
+                    Porciones y unidades de tu despensa
+                  </p>
                 </div>
-                <button type="button" onclick="closeBackupModal()" class="w-9 h-9 rounded-full bg-rose-50 text-rose-700 hover:bg-rose-100 flex items-center justify-center transition" aria-label="Cerrar modal">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
+              </div>
+              <span class="w-8 h-8 rounded-full bg-blush-50 border border-blush-200/80 text-blush-700 flex items-center justify-center shrink-0">
+                <i id="calcChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+              </span>
+            </button>
 
-            <div class="flex gap-2">
-                <button type="button" onclick="refreshBackupTextarea()" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition">
-                    <i class="fa-solid fa-arrows-rotate mr-1"></i>Generar JSON actual
-                </button>
-                <button type="button" onclick="downloadJsonBackup()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
-                    <i class="fa-solid fa-download mr-1"></i>Descargar .json
-                </button>
-                <button type="button" onclick="copyJsonBackupToClipboard()" class="px-3 py-2 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-rose-800 text-xs font-bold transition">
-                    <i class="fa-regular fa-copy mr-1"></i>Copiar texto
-                </button>
-            </div>
+            <button
+              type="button"
+              onclick="addCalcItemToDay()"
+              class="px-3.5 py-2 rounded-2xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-bold shadow-xs active:scale-95 transition shrink-0 flex items-center gap-1">
+              <i class="fa-solid fa-plus text-[11px]"></i>
+              <span>Sumar</span>
+            </button>
+          </div>
 
+          <button
+            type="button"
+            onclick="goToToday()"
+            class="px-3 py-1.5 rounded-xl bg-blush-100 hover:bg-blush-200 text-blush-800 text-xs font-bold active:scale-95 transition">
+            Hoy
+          </button>
+        </div>
+
+        <!-- Calorías consumidas vs meta vs restantes -->
+        <div class="rounded-2xl bg-gradient-to-r from-blush-50 via-pink-50/90 to-blush-100/70 border border-blush-200/80 p-3.5">
+          <div class="flex items-end justify-between gap-2">
             <div>
-                <label for="backupJsonTextarea" class="block text-xs font-bold text-rose-800 mb-1.5">Contenido JSON (puedes editar o pegar otro respaldo)</label>
-                <textarea
-                    id="backupJsonTextarea"
-                    rows="8"
-                    spellcheck="false"
-                    placeholder='Pega aquí un respaldo JSON válido de My Food...'
-                    class="w-full rounded-2xl border border-rose-200 bg-white/95 p-3 text-[11px] font-mono text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-400"
-                ></textarea>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blush-500">Consumido</span>
+              <div class="flex items-baseline gap-1.5">
+                <span id="todayKcalConsumed" class="text-2xl font-extrabold text-blush-950">0</span>
+                <span class="text-xs font-semibold text-blush-600">/ <span id="todayKcalGoal">1630</span> kcal</span>
+              </div>
             </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <label class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold cursor-pointer hover:bg-rose-100 transition">
-                    <i class="fa-solid fa-folder-open mr-1"></i>Subir archivo .json
-                    <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleBackupFileUpload(event)" class="hidden" />
-                </label>
-
-                <div class="flex gap-2">
-                    <button type="button" onclick="closeBackupModal()" class="px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-50 transition">
-                        Cancelar
-                    </button>
-                    <button type="button" onclick="restoreJsonFromTextarea()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-extrabold shadow-sm hover:opacity-95 transition">
-                        <i class="fa-solid fa-rotate-left mr-1"></i>Restaurar datos
-                    </button>
-                </div>
+            <div class="text-right">
+              <span id="todayRemainingLabel" class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Restantes</span>
+              <div id="todayKcalRemaining" class="text-xl font-extrabold text-emerald-700">1630 kcal</div>
             </div>
+          </div>
+          <div class="macro-track mt-2.5">
+            <div id="todayKcalBar" class="macro-fill bg-gradient-to-r from-blush-500 to-pink-500" style="width: 0%"></div>
+          </div>
         </div>
+
+        <!-- Barras de Carbohidratos, Proteína y Grasa -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <!-- Carbohidratos -->
+          <div class="rounded-2xl bg-white/85 border border-blush-100 p-2.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-fuchsia-800 mb-1">
+              <span>Carbs</span>
+              <span id="todayCarbText">0 / 160g</span>
+            </div>
+            <div class="macro-track">
+              <div id="todayCarbBar" class="macro-fill bg-fuchsia-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Proteína -->
+          <div class="rounded-2xl bg-white/85 border border-blush-100 p-2.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-blush-800 mb-1">
+              <span>Proteína</span>
+              <span id="todayProtText">0 / 125g</span>
+            </div>
+            <div class="macro-track">
+              <div id="todayProtBar" class="macro-fill bg-blush-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Grasa -->
+          <div class="rounded-2xl bg-white/85 border border-blush-100 p-2.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-amber-800 mb-1">
+              <span>Grasa</span>
+              <span id="todayFatText">0 / 54g</span>
+            </div>
+            <div class="macro-track">
+              <div id="todayFatBar" class="macro-fill bg-amber-400" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULADORA TÁCTIL COLAPSABLE (INICIA PLEGADA PARA PRIORIZAR DESAYUNO, ALMUERZO Y SNACKS) -->
+      <section class="glass-card rounded-3xl p-4" aria-label="Calculadora táctil">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            id="calcToggleBtn"
+            onclick="toggleCalculator()"
+            aria-expanded="false"
+            aria-controls="calcPanel"
+            class="flex-1 flex items-center justify-between gap-2.5 text-left py-1 pr-1 rounded-2xl active:bg-blush-50/80 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blush-500 to-pink-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                <i class="fa-solid fa-calculator text-sm"></i>
+              </span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-extrabold text-blush-950">Calculadora Táctil</span>
+                  <span id="calcStatusChip" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blush-100 text-blush-700">
+                    Plegrade · Toca para abrir
+                  </span>
+                </div>
+                <p class="text-[11px] text-blush-500 truncate">
+                  Porciones y unidades de tu despensa al instante
+                </p>
+              </div>
+            </div>
+            <span class="w-8 h-8 rounded-full bg-blush-50 border border-blush-200 text-blush-700 flex items-center justify-center shrink-0">
+              <i id="calcChevron" class="fa-solid fa-chevron-down text-xs transition-transform duration-200"></i>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onclick="addCalcItemToDay()"
+            class="px-3 py-2 rounded-xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-extrabold shadow-sm active:scale-95 transition shrink-0 flex items-center gap-1">
+            <i class="fa-solid fa-plus text-[11px]"></i>
+            <span>Sumar</span>
+          </button>
+        </div>
+
+        <div id="calcPanel" class="calc-collapse">
+          <div class="calc-collapse-inner">
+            <div class="pt-3.5 mt-3 border-t border-blush-100 space-y-3">
+              <!-- Selección de alimento -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="calcFoodSelect" class="text-xs font-bold text-blush-800">Alimento de tu despensa</label>
+                  <button type="button" onclick="resetCalcPortion()" class="text-[11px] font-bold text-blush-600 hover:text-blush-800">
+                    Porción base
+                  </button>
+                </div>
+                <select
+                  id="calcFoodSelect"
+                  onchange="onCalcFoodChange()"
+                  class="w-full rounded-2xl border border-blush-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-blush-950 focus:outline-none focus:ring-2 focus:ring-blush-400">
+                </select>
+              </div>
+
+              <!-- Atajos rápidos de cantidad -->
+              <div id="calcQuickChips" class="flex flex-wrap gap-1.5"></div>
+
+              <!-- Controles táctiles de cantidad -->
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <button
+                  type="button"
+                  onclick="adjustCalcAmount(-1)"
+                  aria-label="Restar cantidad"
+                  class="col-span-3 h-11 rounded-2xl bg-blush-50 hover:bg-blush-100 border border-blush-200 text-blush-800 font-extrabold active:scale-95 transition flex items-center justify-center">
+                  <i class="fa-solid fa-minus text-xs"></i>
+                </button>
+                <div class="col-span-6 relative">
+                  <input
+                    type="number"
+                    id="calcAmountInput"
+                    inputmode="decimal"
+                    step="any"
+                    min="0"
+                    oninput="onCalcAmountChange(event)"
+                    class="w-full h-11 rounded-2xl border border-blush-200 bg-white px-3 pr-14 text-center font-extrabold text-blush-950 focus:outline-none focus:ring-2 focus:ring-blush-400"
+                  />
+                  <span id="calcUnitBadge" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-blush-500 pointer-events-none">g</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="adjustCalcAmount(1)"
+                  aria-label="Sumar cantidad"
+                  class="col-span-3 h-11 rounded-2xl bg-blush-50 hover:bg-blush-100 border border-blush-200 text-blush-800 font-extrabold active:scale-95 transition flex items-center justify-center">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+              </div>
+
+              <!-- Vista previa de macros de la porción -->
+              <div class="grid grid-cols-4 gap-1.5 text-center bg-blush-50/80 border border-blush-100 rounded-2xl p-2.5">
+                <div class="bg-white rounded-xl py-1.5 px-1 border border-blush-100">
+                  <div id="calcPreviewKcal" class="text-xs sm:text-sm font-extrabold text-blush-950">0</div>
+                  <div class="text-[10px] font-semibold text-blush-500">kcal</div>
+                </div>
+                <div class="bg-white rounded-xl py-1.5 px-1 border border-blush-100">
+                  <div id="calcPreviewCarb" class="text-xs sm:text-sm font-extrabold text-fuchsia-700">0g</div>
+                  <div class="text-[10px] font-semibold text-fuchsia-500">Carbs</div>
+                </div>
+                <div class="bg-white rounded-xl py-1.5 px-1 border border-blush-100">
+                  <div id="calcPreviewProt" class="text-xs sm:text-sm font-extrabold text-blush-700">0g</div>
+                  <div class="text-[10px] font-semibold text-blush-500">Prot</div>
+                </div>
+                <div class="bg-white rounded-xl py-1.5 px-1 border border-blush-100">
+                  <div id="calcPreviewFat" class="text-xs sm:text-sm font-extrabold text-amber-700">0g</div>
+                  <div class="text-[10px] font-semibold text-amber-600">Grasa</div>
+                </div>
+              </div>
+
+              <!-- Elegir comida y agregar -->
+              <div class="flex gap-2">
+                <select
+                  id="calcMealSelect"
+                  onchange="onCalcMealChange(event)"
+                  class="w-36 rounded-2xl border border-blush-200 bg-white px-3 py-2.5 text-xs font-bold text-blush-900 focus:outline-none focus:ring-2 focus:ring-blush-400">
+                  <option value="Desayuno">Desayuno</option>
+                  <option value="Almuerzo">Almuerzo</option>
+                  <option value="Snacks">Snacks</option>
+                </select>
+                <button
+                  type="button"
+                  onclick="addCalcItemToDay()"
+                  class="flex-1 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-blush-500 to-pink-600 text-white text-xs font-extrabold shadow-sm hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-circle-plus"></i>
+                  <span>Agregar a comida</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIONES DE COMIDAS: DESAYUNO, ALMUERZO Y SNACKS -->
+      <section id="mealsSections" class="space-y-3.5" aria-label="Comidas del día"></section>
+    </main>
+
+    <!-- ==================== VISTA 2: DESPENSA ==================== -->
+    <section id="view-pantry" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-blush-950">Despensa de Aleja</h2>
+            <p class="text-xs text-blush-500">Porciones cocidas y unidades estándar listas para sumar.</p>
+          </div>
+          <button
+            type="button"
+            onclick="openCustomFoodForm()"
+            class="px-3 py-2 rounded-2xl bg-gradient-to-r from-blush-500 to-pink-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i>
+            <span>Nuevo</span>
+          </button>
+        </div>
+
+        <!-- Buscador y filtro por grupo -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass text-xs text-blush-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="search"
+              id="pantrySearchInput"
+              oninput="renderPantry()"
+              placeholder="Buscar pollo, arepa, bi-pro, cottage..."
+              class="w-full rounded-2xl border border-blush-200 bg-white pl-9 pr-3 py-2 text-xs font-semibold text-blush-950 focus:outline-none focus:ring-2 focus:ring-blush-400"
+            />
+          </div>
+          <select
+            id="pantryCategoryFilter"
+            onchange="renderPantry()"
+            class="rounded-2xl border border-blush-200 bg-white px-3 py-2 text-xs font-bold text-blush-900 focus:outline-none focus:ring-2 focus:ring-blush-400">
+            <option value="ALL">Todos los grupos</option>
+            <option value="Proteínas">Proteínas</option>
+            <option value="Carbohidratos">Carbohidratos</option>
+            <option value="Grasas y Extras">Grasas y Extras</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Formulario para agregar o editar alimento personalizado -->
+      <div id="customFoodModalBox" class="hidden glass-card rounded-3xl p-4 space-y-3 border-2 border-blush-300">
+        <div class="flex items-center justify-between">
+          <h3 id="customFoodFormTitle" class="text-sm font-extrabold text-blush-950">Nuevo alimento en despensa</h3>
+          <button type="button" onclick="closeCustomFoodForm()" class="w-8 h-8 rounded-full bg-blush-50 text-blush-700 flex items-center justify-center">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <input type="hidden" id="editFoodId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="foodNameInput" class="block text-[11px] font-bold text-blush-800 mb-1">Nombre</label>
+            <input type="text" id="foodNameInput" placeholder="Ej. Avena en hojuelas" class="w-full rounded-xl border border-blush-200 bg-white px-3 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="foodCategoryInput" class="block text-[11px] font-bold text-blush-800 mb-1">Categoría</label>
+            <select id="foodCategoryInput" class="w-full rounded-xl border border-blush-200 bg-white px-3 py-2 text-xs font-bold text-blush-950">
+              <option value="Proteínas">Proteínas</option>
+              <option value="Carbohidratos">Carbohidratos</option>
+              <option value="Grasas y Extras">Grasas y Extras</option>
+            </select>
+          </div>
+          <div>
+            <label for="foodUnitInput" class="block text-[11px] font-bold text-blush-800 mb-1">Unidad (g, unidad, rebanada, tajada, cdita)</label>
+            <input type="text" id="foodUnitInput" value="g" class="w-full rounded-xl border border-blush-200 bg-white px-3 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="foodBasisInput" class="block text-[11px] font-bold text-blush-800 mb-1">Cantidad base de referencia</label>
+            <input type="number" id="foodBasisInput" step="any" min="0.1" value="100" class="w-full rounded-xl border border-blush-200 bg-white px-3 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="foodKcalInput" class="block text-[11px] font-bold text-blush-800 mb-1">Calorías (kcal en base)</label>
+            <input type="number" id="foodKcalInput" step="any" min="0" value="0" class="w-full rounded-xl border border-blush-200 bg-white px-3 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="foodCarbInput" class="block text-[11px] font-bold text-blush-800 mb-1">Carbohidratos (g en base)</label>
+            <input type="number" id="foodCarbInput" step="any" min="0" value="0" class="w-full rounded-xl border border-blush-200 bg-white px-3 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="foodProtInput" class="block text-[11px] font-bold text-blush-800 mb-1">Proteína (g en base)</label>
+            <input type="number" id="foodProtInput" step="any" min="0" value="0" class="w-full rounded-xl border border-blush-200 bg-white px-3 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="foodFatInput" class="block text-[11px] font-bold text-blush-800 mb-1">Grasa (g en base)</label>
+            <input type="number" id="foodFatInput" step="any" min="0" value="0" class="w-full rounded-xl border border-blush-200 bg-white px-3 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeCustomFoodForm()" class="px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-xs font-bold text-blush-700">
+            Cancelar
+          </button>
+          <button type="button" onclick="saveCustomFood()" class="px-4 py-2 rounded-xl bg-blush-600 text-white text-xs font-extrabold">
+            Guardar alimento
+          </button>
+        </div>
+      </div>
+
+      <!-- Lista de alimentos en despensa -->
+      <div id="pantryList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== VISTA 3: ANALÍTICAS (SEMANAL / MENSUAL) ==================== -->
+    <section id="view-analytics" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-blush-950">Cumplimiento y Promedios</h2>
+            <p class="text-xs text-blush-500">Calculado solo con los días reales que registres.</p>
+          </div>
+
+          <div class="inline-flex rounded-2xl bg-blush-100 p-1">
+            <button
+              type="button"
+              id="rangeWeeklyBtn"
+              onclick="setAnalyticsRange('weekly')"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-blush-900 shadow-xs">
+              Semanal
+            </button>
+            <button
+              type="button"
+              id="rangeMonthlyBtn"
+              onclick="setAnalyticsRange('monthly')"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition text-blush-700">
+              Mensual
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjetas de resumen del periodo -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-blush-50/90 border border-blush-100 p-3">
+            <span class="text-[11px] font-bold text-blush-500">Días registrados</span>
+            <div id="analyticsDaysCount" class="text-xl font-extrabold text-blush-950 mt-0.5">0 días</div>
+            <p id="analyticsPeriodHint" class="text-[11px] text-blush-500 mt-0.5">Últimos 7 días</p>
+          </div>
+          <div class="rounded-2xl bg-blush-50/90 border border-blush-100 p-3">
+            <span class="text-[11px] font-bold text-blush-500">% Cumplimiento kcal</span>
+            <div id="analyticsCompliancePct" class="text-xl font-extrabold text-blush-600 mt-0.5">0%</div>
+            <p id="analyticsAvgKcal" class="text-[11px] text-blush-500 mt-0.5">Prom: 0 kcal/día</p>
+          </div>
+        </div>
+
+        <!-- Promedios de macros vs meta -->
+        <div class="rounded-2xl bg-white/85 border border-blush-100 p-3 space-y-2.5">
+          <div class="text-xs font-extrabold text-blush-900">Promedio diario de macros vs meta</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-fuchsia-50/70 p-2 border border-fuchsia-100">
+              <div id="analyticsAvgCarb" class="text-sm font-extrabold text-fuchsia-800">0g</div>
+              <div class="text-[10px] font-semibold text-fuchsia-600">Meta <span id="analyticsGoalCarb">160</span>g</div>
+            </div>
+            <div class="rounded-xl bg-blush-50/80 p-2 border border-blush-100">
+              <div id="analyticsAvgProt" class="text-sm font-extrabold text-blush-800">0g</div>
+              <div class="text-[10px] font-semibold text-blush-600">Meta <span id="analyticsGoalProt">125</span>g</div>
+            </div>
+            <div class="rounded-xl bg-amber-50/80 p-2 border border-amber-100">
+              <div id="analyticsAvgFat" class="text-sm font-extrabold text-amber-800">0g</div>
+              <div class="text-[10px] font-semibold text-amber-600">Meta <span id="analyticsGoalFat">54</span>g</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desglose por día registrado (sin datos falsos) -->
+      <div id="analyticsDaysList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== VISTA 4: PERFIL, PESO/MEDIDAS Y RESPALDO ==================== -->
+    <section id="view-profile" class="hidden space-y-4">
+
+      <!-- Tarjeta de perfil de Aleja y miniatura -->
+      <div class="glass-card rounded-[28px] p-4 space-y-3.5">
+        <div class="flex items-center gap-3.5">
+          <div class="avatar-ring w-20 h-20 rounded-full shrink-0">
+            <div class="w-full h-full rounded-full overflow-hidden bg-[#f9c6e0]">
+              <img
+                id="profileAvatarImg"
+                src="image_e952d1.png"
+                onerror="handleAvatarImgError(this)"
+                alt="Aleja"
+                class="w-full h-full object-cover object-center scale-[1.06]"
+              />
+            </div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-lg font-bold text-blush-950 tracking-tight">Hola Aleja</h2>
+            <p class="text-xs text-blush-500">Tu miniatura, metas diarias, progreso corporal y copia de seguridad.</p>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <label class="px-3 py-1.5 rounded-full bg-blush-100 hover:bg-blush-200 text-blush-800 text-[11px] font-semibold cursor-pointer transition">
+                <i class="fa-solid fa-camera mr-1"></i>Cambiar foto
+                <input type="file" id="avatarUploadInput" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="resetAvatarToDefault()" class="px-3 py-1.5 rounded-full bg-white border border-blush-200 text-blush-700 text-[11px] font-semibold hover:bg-blush-50 transition">
+                Miniatura original
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metas diarias editables -->
+        <div class="pt-3 border-t border-blush-100 space-y-2.5">
+          <div class="text-xs font-extrabold text-blush-900">Metas nutricionales diarias</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label for="goalKcalInput" class="block text-[10px] font-bold text-blush-500 mb-1">Calorías</label>
+              <input type="number" id="goalKcalInput" min="500" max="6000" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-extrabold text-blush-950" />
+            </div>
+            <div>
+              <label for="goalCarbInput" class="block text-[10px] font-bold text-blush-500 mb-1">Carbs (g)</label>
+              <input type="number" id="goalCarbInput" min="0" max="1000" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-extrabold text-blush-950" />
+            </div>
+            <div>
+              <label for="goalProtInput" class="block text-[10px] font-bold text-blush-500 mb-1">Proteína (g)</label>
+              <input type="number" id="goalProtInput" min="0" max="1000" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-extrabold text-blush-950" />
+            </div>
+            <div>
+              <label for="goalFatInput" class="block text-[10px] font-bold text-blush-500 mb-1">Grasa (g)</label>
+              <input type="number" id="goalFatInput" min="0" max="500" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-extrabold text-blush-950" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="saveGoalsFromProfile()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blush-500 to-pink-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+              Guardar metas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Registro de Peso y Medidas Corporales -->
+      <div class="glass-card rounded-3xl p-4 space-y-3.5">
+        <div>
+          <h3 class="text-base font-extrabold text-blush-950">Peso y Medidas Corporales</h3>
+          <p class="text-xs text-blush-500">Registra tu avance real en kg y cm cuando te peses o midas.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div>
+            <label for="bodyDateInput" class="block text-[10px] font-bold text-blush-600 mb-1">Fecha</label>
+            <input type="date" id="bodyDateInput" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="bodyWeightInput" class="block text-[10px] font-bold text-blush-600 mb-1">Peso (kg)</label>
+            <input type="number" id="bodyWeightInput" step="0.1" min="20" max="300" placeholder="Ej. 60.5" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="bodyWaistInput" class="block text-[10px] font-bold text-blush-600 mb-1">Cintura (cm)</label>
+            <input type="number" id="bodyWaistInput" step="0.1" min="30" max="250" placeholder="cm" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="bodyHipInput" class="block text-[10px] font-bold text-blush-600 mb-1">Cadera (cm)</label>
+            <input type="number" id="bodyHipInput" step="0.1" min="30" max="250" placeholder="cm" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="bodyArmInput" class="block text-[10px] font-bold text-blush-600 mb-1">Brazo (cm)</label>
+            <input type="number" id="bodyArmInput" step="0.1" min="10" max="120" placeholder="cm" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+          <div>
+            <label for="bodyLegInput" class="block text-[10px] font-bold text-blush-600 mb-1">Pierna (cm)</label>
+            <input type="number" id="bodyLegInput" step="0.1" min="15" max="150" placeholder="cm" class="w-full rounded-xl border border-blush-200 bg-white px-2.5 py-2 text-xs font-semibold text-blush-950" />
+          </div>
+        </div>
+
+        <button type="button" onclick="addBodyLog()" class="w-full py-2.5 rounded-2xl bg-blush-600 hover:bg-blush-700 text-white text-xs font-extrabold shadow-sm active:scale-[0.99] transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-ruler-combined"></i>
+          <span>Guardar registro corporal</span>
+        </button>
+
+        <!-- Gráfica SVG dinámica de peso -->
+        <div id="weightChartBox" class="rounded-2xl bg-blush-50/75 border border-blush-100 p-3"></div>
+
+        <!-- Historial de registros corporales -->
+        <div id="bodyLogsList" class="space-y-2"></div>
+      </div>
+
+      <!-- Respaldo y Restauración JSON -->
+      <div class="glass-card rounded-3xl p-4 space-y-3">
+        <div>
+          <h3 class="text-base font-extrabold text-blush-950">Respaldo JSON (Protege tus datos)</h3>
+          <p class="text-xs text-blush-500">
+            Tus datos se guardan en este navegador. Exporta o copia un JSON antes de limpiar Safari o cambiar de equipo.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="downloadJsonBackup()" class="py-2.5 px-2 rounded-2xl bg-gradient-to-r from-blush-500 to-pink-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition flex items-center justify-center gap-1">
+            <i class="fa-solid fa-download"></i>
+            <span>Exportar</span>
+          </button>
+          <button type="button" onclick="copyJsonBackup()" class="py-2.5 px-2 rounded-2xl bg-white border border-blush-200 text-blush-800 text-xs font-extrabold hover:bg-blush-50 active:scale-95 transition flex items-center justify-center gap-1">
+            <i class="fa-regular fa-copy"></i>
+            <span>Copiar</span>
+          </button>
+          <button type="button" onclick="openBackupModal('import')" class="py-2.5 px-2 rounded-2xl bg-blush-100 text-blush-900 text-xs font-extrabold hover:bg-blush-200 active:scale-95 transition flex items-center justify-center gap-1">
+            <i class="fa-solid fa-file-import"></i>
+            <span>Importar</span>
+          </button>
+        </div>
+
+        <!-- Reinicio seguro con confirmación de dos toques en pantalla (sin alert/confirm) -->
+        <div class="pt-2 border-t border-blush-100 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-blush-500">¿Deseas limpiar todos los registros?</span>
+          <button
+            type="button"
+            id="resetAllDataBtn"
+            onclick="handleResetAllDataClick()"
+            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
+            Borrar registros
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL PARA EXPORTAR / IMPORTAR JSON -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-blush-950/45 p-4" role="dialog" aria-modal="true">
+    <div class="glass-card w-full max-w-lg rounded-3xl p-4 sm:p-5 space-y-3.5 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-2.5">
+        <div>
+          <h3 class="text-sm font-extrabold text-blush-950">Respaldo y Restauración JSON</h3>
+          <p class="text-[11px] text-blush-500">Copia, descarga o pega aquí tu JSON de My Food.</p>
+        </div>
+        <button type="button" onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-blush-50 text-blush-700 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="refreshBackupTextarea()" class="px-3 py-1.5 rounded-xl bg-blush-100 text-blush-800 text-xs font-bold">
+          Actualizar JSON actual
+        </button>
+        <button type="button" onclick="downloadJsonBackup()" class="px-3 py-1.5 rounded-xl bg-blush-600 text-white text-xs font-bold">
+          Descargar .json
+        </button>
+        <label class="px-3 py-1.5 rounded-xl bg-white border border-blush-200 text-blush-800 text-xs font-bold cursor-pointer">
+          Subir archivo .json
+          <input type="file" id="backupFilePicker" accept=".json,application/json" onchange="onBackupFileSelected(event)" class="hidden" />
+        </label>
+      </div>
+
+      <textarea
+        id="backupJsonArea"
+        rows="8"
+        spellcheck="false"
+        placeholder="Aquí aparece o puedes pegar tu JSON de respaldo..."
+        class="w-full rounded-2xl border border-blush-200 bg-white p-3 text-xs font-mono text-blush-950 focus:outline-none focus:ring-2 focus:ring-blush-400">
+      </textarea>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeBackupModal()" class="px-3.5 py-2 rounded-xl bg-white border border-blush-200 text-xs font-bold text-blush-700">
+          Cerrar
+        </button>
+        <button type="button" onclick="importJsonFromArea()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blush-500 to-pink-600 text-white text-xs font-extrabold">
+          Restaurar JSON
+        </button>
+      </div>
     </div>
+  </div>
 
-    <!-- BANNER DE NOTIFICACIÓN FLOTANTE (SIN ALERT) -->
-<!-- ... existing code ... -->
-        const STORAGE_KEYS = {
-            FOODS: 'myfood_v1_foods',
-            DAYS: 'myfood_v1_days',
-            BODY: 'myfood_v1_body',
-            GOALS: 'myfood_v1_goals',
-            UI: 'myfood_v1_ui'
+  <!-- TOAST DE NOTIFICACIÓN EN PANTALLA -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
+    <div id="toastText" class="px-4 py-2.5 rounded-2xl bg-blush-950 text-white text-xs font-bold shadow-lg border border-blush-400/40"></div>
+  </div>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR TIPO IOS -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40" aria-label="Navegación principal">
+    <div class="max-w-xl mx-auto grid grid-cols-4 px-2 pt-1.5">
+      <button type="button" id="nav-today" onclick="switchTab('today')" class="flex flex-col items-center py-1.5 rounded-2xl text-blush-600 font-extrabold transition">
+        <i class="fa-solid fa-utensils text-base mb-0.5"></i>
+        <span class="text-[10px]">Hoy</span>
+      </button>
+      <button type="button" id="nav-pantry" onclick="switchTab('pantry')" class="flex flex-col items-center py-1.5 rounded-2xl text-blush-400 font-semibold transition">
+        <i class="fa-solid fa-basket-shopping text-base mb-0.5"></i>
+        <span class="text-[10px]">Despensa</span>
+      </button>
+      <button type="button" id="nav-analytics" onclick="switchTab('analytics')" class="flex flex-col items-center py-1.5 rounded-2xl text-blush-400 font-semibold transition">
+        <i class="fa-solid fa-chart-line text-base mb-0.5"></i>
+        <span class="text-[10px]">Analíticas</span>
+      </button>
+      <button type="button" id="nav-profile" onclick="switchTab('profile')" class="flex flex-col items-center py-1.5 rounded-2xl text-blush-400 font-semibold transition">
+        <i class="fa-solid fa-heart text-base mb-0.5"></i>
+        <span class="text-[10px]">Aleja</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ==================== CONSTANTES Y CLAVES DE ALMACENAMIENTO ====================
+    const STORAGE_NS = {
+      GOALS: 'my_food_aleja_v1_goals',
+      FOODS: 'my_food_aleja_v1_foods',
+      DAYS: 'my_food_aleja_v1_days',
+      BODY: 'my_food_aleja_v1_body',
+      AVATAR: 'my_food_aleja_v1_avatar',
+      UI: 'my_food_aleja_v1_ui'
+    };
+
+    const DEFAULT_GOALS = {
+      kcal: 1630,
+      carb: 160,
+      prot: 125,
+      fat: 54
+    };
+
+    const MEAL_SLOTS = ['Desayuno', 'Almuerzo', 'Snacks'];
+
+    // Archivo de miniatura exacta de Aleja y respaldo SVG close-up fiel a su retrato
+    const PRIMARY_AVATAR_FILE = 'image_e952d1.png';
+
+    const DEFAULT_AVATAR_SVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+        <defs>
+          <linearGradient id="bgSoftPink" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fbcfe8"/>
+            <stop offset="100%" stop-color="#f7b7d8"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bgSoftPink)"/>
+        <!-- Destellos rosas sutiles arriba -->
+        <line x1="36" y1="18" x2="48" y2="30" stroke="#e14b8a" stroke-width="4" stroke-linecap="round"/>
+        <line x1="216" y1="36" x2="234" y2="34" stroke="#e14b8a" stroke-width="4" stroke-linecap="round"/>
+        <!-- Coleta ondulada castaña -->
+        <path d="M98 134 Q46 150 28 214 Q52 240 94 240 Q116 212 114 166 Z" fill="#5b3421" stroke="#22120c" stroke-width="3"/>
+        <path d="M84 148 Q56 174 48 224" fill="none" stroke="#3c2013" stroke-width="3" stroke-linecap="round"/>
+        <!-- Hombros y tirantes top negro -->
+        <path d="M52 240 Q74 188 122 184 Q174 186 202 240 Z" fill="#f6c6a5" stroke="#22120c" stroke-width="3"/>
+        <path d="M104 190 L118 240 L132 240 L116 188 Z" fill="#232026" stroke="#22120c" stroke-width="2.5"/>
+        <path d="M168 194 L188 240 L204 240 L180 190 Z" fill="#232026" stroke="#22120c" stroke-width="2.5"/>
+        <!-- Cuello -->
+        <path d="M114 148 L114 190 Q132 198 148 188 L146 146 Z" fill="#f3be9b" stroke="#22120c" stroke-width="2.8"/>
+        <!-- Oreja y arracada dorada -->
+        <ellipse cx="82" cy="118" rx="10" ry="15" fill="#f6c6a5" stroke="#22120c" stroke-width="2.6"/>
+        <circle cx="80" cy="133" r="6.5" fill="none" stroke="#eab308" stroke-width="3.2"/>
+        <!-- Rostro close-up -->
+        <path d="M84 74 Q84 36 134 36 Q182 38 184 86 Q186 138 142 154 Q96 156 84 114 Z" fill="#f8cbb0" stroke="#22120c" stroke-width="3"/>
+        <!-- Cabello castaño con raya al centro y mechones sueltos -->
+        <path d="M82 112 Q66 64 98 32 Q122 14 146 18 Q134 48 114 78 Q98 98 82 112 Z" fill="#522d1b" stroke="#22120c" stroke-width="3"/>
+        <path d="M144 18 Q186 24 196 76 Q198 106 186 122 Q178 78 148 46 Z" fill="#522d1b" stroke="#22120c" stroke-width="3"/>
+        <!-- Mechones frontales ondulados -->
+        <path d="M118 68 Q106 124 118 164 Q124 188 108 214" fill="none" stroke="#4a2717" stroke-width="6" stroke-linecap="round"/>
+        <path d="M182 88 Q196 122 186 154 Q180 172 190 186" fill="none" stroke="#4a2717" stroke-width="5.5" stroke-linecap="round"/>
+        <!-- Cejas expresivas -->
+        <path d="M108 78 Q122 72 134 77" fill="none" stroke="#26140c" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M154 76 Q167 71 178 77" fill="none" stroke="#26140c" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Ojos grandes expresivos -->
+        <ellipse cx="122" cy="96" rx="11" ry="13" fill="#1e120d"/>
+        <circle cx="118" cy="91" r="3.6" fill="#ffffff"/>
+        <path d="M108 92 L113 94 M109 86 L115 90" stroke="#1e120d" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="164" cy="95" rx="10.5" ry="12.5" fill="#1e120d"/>
+        <circle cx="160" cy="90" r="3.5" fill="#ffffff"/>
+        <path d="M177 91 L172 93 M176 85 L170 89" stroke="#1e120d" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- Rubor rosado -->
+        <ellipse cx="106" cy="115" rx="10" ry="6.5" fill="#f28b9c" opacity="0.72"/>
+        <ellipse cx="174" cy="113" rx="9.5" ry="6" fill="#f28b9c" opacity="0.72"/>
+        <!-- Nariz y labios sonrientes -->
+        <path d="M145 106 Q148 112 144 115" fill="none" stroke="#b97a5c" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M132 128 Q145 136 158 127 Q146 142 132 128 Z" fill="#e06d7d" stroke="#22120c" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>
+    `;
+
+    const DEFAULT_AVATAR_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_AVATAR_SVG.trim());
+
+    function handleAvatarImgError(imgEl) {
+      if (!imgEl) return;
+      if (imgEl.dataset.fallbackApplied === '1') return;
+      imgEl.dataset.fallbackApplied = '1';
+      imgEl.src = DEFAULT_AVATAR_URL;
+    }
+
+    // Despensa base de Aleja (porciones cocidas y unidades configuradas, sin datos de ejemplo en logs)
+    const DEFAULT_PANTRY = [
+      // Proteínas
+      { id: 'pollo_cocido', name: 'Pollo pechuga (100g cocido)', category: 'Proteínas', unit: 'g', basis: 100, cal: 165, carb: 0, prot: 31, fat: 3.6, presets: [100, 150, 200] },
+      { id: 'res_cocida', name: 'Carne de res magra (100g cocida)', category: 'Proteínas', unit: 'g', basis: 100, cal: 215, carb: 0, prot: 28, fat: 11, presets: [100, 150] },
+      { id: 'cerdo_cocido', name: 'Cerdo lomo (100g cocido)', category: 'Proteínas', unit: 'g', basis: 100, cal: 195, carb: 0, prot: 27, fat: 9.5, presets: [100, 150] },
+      { id: 'tilapia_cocida', name: 'Tilapia (100g cocida)', category: 'Proteínas', unit: 'g', basis: 100, cal: 128, carb: 0, prot: 26, fat: 2.7, presets: [100, 150] },
+      { id: 'salmon_cocido', name: 'Salmón (100g cocido)', category: 'Proteínas', unit: 'g', basis: 100, cal: 208, carb: 0, prot: 22, fat: 13, presets: [100, 150] },
+      { id: 'molida_95_5', name: 'Carne molida 95/5 (100g cocida)', category: 'Proteínas', unit: 'g', basis: 100, cal: 172, carb: 0, prot: 28, fat: 6, presets: [100, 150] },
+      { id: 'atun_cocido', name: 'Atún (100g escurrido)', category: 'Proteínas', unit: 'g', basis: 100, cal: 116, carb: 0, prot: 25.5, fat: 1, presets: [100, 140] },
+      { id: 'jamon_wh', name: 'Jamón White Holland (1 tajada)', category: 'Proteínas', unit: 'tajada', basis: 1, cal: 28, carb: 0.6, prot: 4.5, fat: 0.8, presets: [1, 2, 3] },
+      { id: 'huevo_entero', name: 'Huevo entero (1 unidad ~50g)', category: 'Proteínas', unit: 'unidad', basis: 1, cal: 72, carb: 0.4, prot: 6.3, fat: 4.8, presets: [1, 2, 3] },
+      { id: 'claras_huevo', name: 'Claras de huevo (100g)', category: 'Proteínas', unit: 'g', basis: 100, cal: 52, carb: 0.7, prot: 11, fat: 0.2, presets: [100, 150, 200] },
+      { id: 'bipro_26g', name: 'Bi-Pro (1/2 scoop / 26g)', category: 'Proteínas', unit: 'g', basis: 26, cal: 105, carb: 1.8, prot: 20, fat: 2.0, presets: [26, 52] },
+      { id: 'cottage_100g', name: 'Queso Cottage Finesse (100g)', category: 'Proteínas', unit: 'g', basis: 100, cal: 120, carb: 9.7, prot: 13, fat: 3.2, presets: [100, 110, 150] },
+      { id: 'cottage_110g', name: 'Queso Cottage Finesse (1/3 vaso / 110g)', category: 'Proteínas', unit: 'g', basis: 110, cal: 132, carb: 11, prot: 14, fat: 3.5, presets: [110, 220] },
+      { id: 'cuajada', name: 'Queso cuajada (100g)', category: 'Proteínas', unit: 'g', basis: 100, cal: 265, carb: 3, prot: 19, fat: 19.5, presets: [50, 100] },
+
+      // Carbohidratos
+      { id: 'arepa_80g', name: 'Arepa maíz amarillo casera (1 und / 80g)', category: 'Carbohidratos', unit: 'unidad', basis: 1, cal: 116, carb: 24, prot: 2.3, fat: 0.5, presets: [0.5, 1, 1.5, 2] },
+      { id: 'bimbo_fit', name: 'Bimbo Fit Pan Integral (1 rebanada / 31g)', category: 'Carbohidratos', unit: 'rebanada', basis: 1, cal: 80, carb: 13.5, prot: 3.2, fat: 1.2, presets: [1, 2] },
+      { id: 'tortilla_natti', name: 'Tortilla Natti D1 (1 unidad)', category: 'Carbohidratos', unit: 'unidad', basis: 1, cal: 115, carb: 19, prot: 3, fat: 2.8, presets: [1, 2] },
+      { id: 'masa_madre', name: 'Pan de masa madre (100g)', category: 'Carbohidratos', unit: 'g', basis: 100, cal: 250, carb: 48, prot: 8.5, fat: 1.5, presets: [35, 70, 100] },
+
+      // Grasas y Extras
+      { id: 'aceite_oliva', name: 'Aceite de oliva (1 cdita / 5g)', category: 'Grasas y Extras', unit: 'cdita', basis: 1, cal: 44, carb: 0, prot: 0, fat: 5, presets: [1, 2, 3] },
+      { id: 'aceite_aguacate', name: 'Aceite de aguacate (1 cdita / 5g)', category: 'Grasas y Extras', unit: 'cdita', basis: 1, cal: 44, carb: 0, prot: 0, fat: 5, presets: [1, 2, 3] },
+      { id: 'queso_vitta', name: 'Queso Vitta Latti (1 tajada)', category: 'Grasas y Extras', unit: 'tajada', basis: 1, cal: 55, carb: 0.5, prot: 4.5, fat: 3.8, presets: [1, 2] },
+      { id: 'yogurt_griego', name: 'Yogurt Griego (100g)', category: 'Grasas y Extras', unit: 'g', basis: 100, cal: 95, carb: 5, prot: 9, fat: 4.2, presets: [100, 150, 200] },
+      { id: 'frutas_100g', name: 'Frutas (100g)', category: 'Grasas y Extras', unit: 'g', basis: 100, cal: 60, carb: 15, prot: 0.7, fat: 0.2, presets: [100, 150, 200] },
+      { id: 'vegetales_100g', name: 'Vegetales (100g)', category: 'Grasas y Extras', unit: 'g', basis: 100, cal: 30, carb: 6, prot: 1.8, fat: 0.2, presets: [100, 150, 200] }
+    ];
+
+    // ==================== ESTADO EN MEMORIA (INICIA SIN DATOS DEMO) ====================
+    const state = {
+      activeTab: 'today',
+      selectedDate: getTodayStr(),
+      goals: { ...DEFAULT_GOALS },
+      foods: [],
+      days: {},       // Vacío por defecto: solo guarda lo que Aleja registre
+      bodyLogs: [],   // Vacío por defecto: solo guarda peso/medidas registradas por Aleja
+      avatarUrl: PRIMARY_AVATAR_FILE,
+      calcExpanded: false, // Colapsada por defecto para dar prioridad a Desayuno, Almuerzo y Snacks
+      calcFoodId: 'pollo_cocido',
+      calcAmount: 100,
+      calcMeal: 'Desayuno',
+      analyticsRange: 'weekly',
+      resetArmed: false
+    };
+
+    // ==================== UTILIDADES DE FECHA Y FORMATO ====================
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftDateStr(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) + deltaDays);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function fmtNum(val) {
+      const n = Number(val) || 0;
+      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '');
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastText');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2400);
+    }
+
+    // ==================== PERSISTENCIA EN LOCALSTORAGE ====================
+    function loadAllFromStorage() {
+      try {
+        const rawGoals = localStorage.getItem(STORAGE_NS.GOALS);
+        if (rawGoals) {
+          const g = JSON.parse(rawGoals);
+          state.goals = {
+            kcal: Number(g.kcal) > 0 ? Number(g.kcal) : DEFAULT_GOALS.kcal,
+            carb: Number(g.carb) >= 0 ? Number(g.carb) : DEFAULT_GOALS.carb,
+            prot: Number(g.prot) >= 0 ? Number(g.prot) : DEFAULT_GOALS.prot,
+            fat: Number(g.fat) >= 0 ? Number(g.fat) : DEFAULT_GOALS.fat
+          };
+        }
+
+        const rawFoods = localStorage.getItem(STORAGE_NS.FOODS);
+        if (rawFoods) {
+          const parsedFoods = JSON.parse(rawFoods);
+          if (Array.isArray(parsedFoods) && parsedFoods.length > 0) {
+            state.foods = parsedFoods;
+          } else {
+            state.foods = DEFAULT_PANTRY.map(f => ({ ...f }));
+          }
+        } else {
+          state.foods = DEFAULT_PANTRY.map(f => ({ ...f }));
+        }
+
+        // Nunca inyectar datos demo: si no hay registros guardados, queda objeto vacío {}
+        const rawDays = localStorage.getItem(STORAGE_NS.DAYS);
+        state.days = rawDays ? JSON.parse(rawDays) : {};
+        if (!state.days || typeof state.days !== 'object') state.days = {};
+
+        const rawBody = localStorage.getItem(STORAGE_NS.BODY);
+        state.bodyLogs = rawBody ? JSON.parse(rawBody) : [];
+        if (!Array.isArray(state.bodyLogs)) state.bodyLogs = [];
+
+        const rawAvatar = localStorage.getItem(STORAGE_NS.AVATAR);
+        state.avatarUrl = (rawAvatar && !rawAvatar.startsWith('data:image/svg+xml'))
+          ? rawAvatar
+          : PRIMARY_AVATAR_FILE;
+
+        const rawUi = localStorage.getItem(STORAGE_NS.UI);
+        if (rawUi) {
+          const ui = JSON.parse(rawUi);
+          state.calcExpanded = Boolean(ui.calcExpanded);
+          if (ui.calcFoodId) state.calcFoodId = ui.calcFoodId;
+          if (Number(ui.calcAmount) > 0) state.calcAmount = Number(ui.calcAmount);
+          if (MEAL_SLOTS.includes(ui.calcMeal)) state.calcMeal = ui.calcMeal;
+        }
+      } catch (err) {
+        console.error('Error cargando datos de My Food:', err);
+        state.foods = DEFAULT_PANTRY.map(f => ({ ...f }));
+        state.days = {};
+        state.bodyLogs = [];
+        state.avatarUrl = PRIMARY_AVATAR_FILE;
+      }
+    }
+
+    function persistGoals() {
+      localStorage.setItem(STORAGE_NS.GOALS, JSON.stringify(state.goals));
+    }
+
+    function persistFoods() {
+      localStorage.setItem(STORAGE_NS.FOODS, JSON.stringify(state.foods));
+    }
+
+    function persistDays() {
+      localStorage.setItem(STORAGE_NS.DAYS, JSON.stringify(state.days));
+    }
+
+    function persistBodyLogs() {
+      localStorage.setItem(STORAGE_NS.BODY, JSON.stringify(state.bodyLogs));
+    }
+
+    function persistAvatar() {
+      try {
+        localStorage.setItem(STORAGE_NS.AVATAR, state.avatarUrl);
+      } catch (err) {
+        console.error('No se pudo guardar la imagen en localStorage:', err);
+        showToast('Imagen muy pesada; usa una foto más ligera');
+      }
+    }
+
+    function persistUi() {
+      localStorage.setItem(STORAGE_NS.UI, JSON.stringify({
+        calcExpanded: state.calcExpanded,
+        calcFoodId: state.calcFoodId,
+        calcAmount: state.calcAmount,
+        calcMeal: state.calcMeal
+      }));
+    }
+
+    // ==================== CÁLCULOS DE MACROS ====================
+    function calcMacrosForFood(food, amount) {
+      const qty = Math.max(0, Number(amount) || 0);
+      const basis = Math.max(0.0001, Number(food.basis) || 1);
+      const ratio = qty / basis;
+      return {
+        cal: (Number(food.cal) || 0) * ratio,
+        carb: (Number(food.carb) || 0) * ratio,
+        prot: (Number(food.prot) || 0) * ratio,
+        fat: (Number(food.fat) || 0) * ratio
+      };
+    }
+
+    function getDayEntries(dateStr) {
+      const bucket = state.days[dateStr];
+      if (!bucket || typeof bucket !== 'object') {
+        return { Desayuno: [], Almuerzo: [], Snacks: [] };
+      }
+      return {
+        Desayuno: Array.isArray(bucket.Desayuno) ? bucket.Desayuno : [],
+        Almuerzo: Array.isArray(bucket.Almuerzo) ? bucket.Almuerzo : [],
+        Snacks: Array.isArray(bucket.Snacks) ? bucket.Snacks : []
+      };
+    }
+
+    function sumEntries(entries) {
+      return entries.reduce((acc, item) => {
+        acc.cal += Number(item.cal) || 0;
+        acc.carb += Number(item.carb) || 0;
+        acc.prot += Number(item.prot) || 0;
+        acc.fat += Number(item.fat) || 0;
+        return acc;
+      }, { cal: 0, carb: 0, prot: 0, fat: 0 });
+    }
+
+    function getDayTotals(dateStr) {
+      const slots = getDayEntries(dateStr);
+      const all = [...slots.Desayuno, ...slots.Almuerzo, ...slots.Snacks];
+      return {
+        slots,
+        totals: sumEntries(all),
+        hasLogs: all.length > 0
+      };
+    }
+
+    // ==================== NAVEGACIÓN ENTRE PESTAÑAS ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const views = ['today', 'pantry', 'analytics', 'profile'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        const nav = document.getElementById(`nav-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+        if (nav) {
+          if (v === tabName) {
+            nav.classList.remove('text-blush-400', 'font-semibold');
+            nav.classList.add('text-blush-600', 'font-extrabold');
+          } else {
+            nav.classList.remove('text-blush-600', 'font-extrabold');
+            nav.classList.add('text-blush-400', 'font-semibold');
+          }
+        }
+      });
+
+      if (tabName === 'analytics') renderAnalytics();
+      if (tabName === 'profile') renderProfile();
+      if (tabName === 'pantry') renderPantry();
+      if (tabName === 'today') renderTodayView();
+    }
+
+    // ==================== CALCULADORA TÁCTIL COLAPSABLE ====================
+    function setCalculatorOpen(open, save = true) {
+      state.calcExpanded = Boolean(open);
+      const panel = document.getElementById('calcPanel');
+      const btn = document.getElementById('calcToggleBtn');
+      const chevron = document.getElementById('calcChevron');
+      const chip = document.getElementById('calcStatusChip');
+
+      if (panel) panel.classList.toggle('open', state.calcExpanded);
+      if (btn) btn.setAttribute('aria-expanded', state.calcExpanded ? 'true' : 'false');
+      if (chevron) chevron.style.transform = state.calcExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (chip) {
+        chip.textContent = state.calcExpanded ? 'Desplegada · Toca para cerrar' : 'Plegada · Toca para abrir';
+      }
+      if (save) persistUi();
+    }
+
+    function toggleCalculator() {
+      setCalculatorOpen(!state.calcExpanded, true);
+    }
+
+    function populateCalcSelect() {
+      const sel = document.getElementById('calcFoodSelect');
+      if (!sel || !state.foods.length) return;
+
+      const exists = state.foods.some(f => f.id === state.calcFoodId);
+      if (!exists) {
+        state.calcFoodId = state.foods[0].id;
+        state.calcAmount = state.foods[0].basis || 1;
+      }
+
+      sel.innerHTML = state.foods
+        .map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`)
+        .join('');
+      sel.value = state.calcFoodId;
+
+      const mealSel = document.getElementById('calcMealSelect');
+      if (mealSel) mealSel.value = state.calcMeal;
+
+      renderCalcQuickChips();
+      updateCalcPreview();
+    }
+
+    function getCurrentCalcFood() {
+      return state.foods.find(f => f.id === state.calcFoodId) || state.foods[0];
+    }
+
+    function onCalcFoodChange() {
+      const sel = document.getElementById('calcFoodSelect');
+      if (!sel) return;
+      state.calcFoodId = sel.value;
+      const food = getCurrentCalcFood();
+      if (food) state.calcAmount = Number(food.basis) || 1;
+      renderCalcQuickChips();
+      updateCalcPreview();
+      persistUi();
+    }
+
+    function resetCalcPortion() {
+      const food = getCurrentCalcFood();
+      if (!food) return;
+      state.calcAmount = Number(food.basis) || 1;
+      updateCalcPreview();
+      persistUi();
+    }
+
+    function renderCalcQuickChips() {
+      const row = document.getElementById('calcQuickChips');
+      const food = getCurrentCalcFood();
+      if (!row || !food) return;
+      const presets = Array.isArray(food.presets) && food.presets.length
+        ? food.presets
+        : [food.basis || 1];
+
+      row.innerHTML = presets
+        .map(val => {
+          const active = Number(state.calcAmount) === Number(val);
+          return `
+            <button
+              type="button"
+              onclick="setCalcAmount(${val})"
+              class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${
+                active
+                  ? 'bg-blush-600 text-white border-blush-600'
+                  : 'bg-white text-blush-800 border-blush-200 hover:bg-blush-50'
+              }">
+              ${fmtNum(val)} ${escapeHtml(food.unit || 'g')}
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function setCalcAmount(val) {
+      state.calcAmount = Math.max(0, Number(val) || 0);
+      renderCalcQuickChips();
+      updateCalcPreview();
+      persistUi();
+    }
+
+    function onCalcAmountChange(e) {
+      state.calcAmount = Math.max(0, Number(e.target.value) || 0);
+      renderCalcQuickChips();
+      updateCalcPreview();
+      persistUi();
+    }
+
+    function adjustCalcAmount(dir) {
+      const food = getCurrentCalcFood();
+      const step = food && food.unit !== 'g' ? (state.calcAmount < 2 ? 0.5 : 1) : 10;
+      state.calcAmount = Math.max(0, Number((state.calcAmount + dir * step).toFixed(2)));
+      renderCalcQuickChips();
+      updateCalcPreview();
+      persistUi();
+    }
+
+    function onCalcMealChange(e) {
+      state.calcMeal = MEAL_SLOTS.includes(e.target.value) ? e.target.value : 'Desayuno';
+      persistUi();
+    }
+
+    function updateCalcPreview() {
+      const food = getCurrentCalcFood();
+      if (!food) return;
+
+      const input = document.getElementById('calcAmountInput');
+      if (input && document.activeElement !== input) {
+        input.value = state.calcAmount;
+      }
+
+      const unitBadge = document.getElementById('calcUnitBadge');
+      if (unitBadge) unitBadge.textContent = food.unit || 'g';
+
+      const m = calcMacrosForFood(food, state.calcAmount);
+      document.getElementById('calcPreviewKcal').textContent = Math.round(m.cal);
+      document.getElementById('calcPreviewCarb').textContent = `${fmtNum(m.carb)}g`;
+      document.getElementById('calcPreviewProt').textContent = `${fmtNum(m.prot)}g`;
+      document.getElementById('calcPreviewFat').textContent = `${fmtNum(m.fat)}g`;
+    }
+
+    function addCalcItemToDay() {
+      const food = getCurrentCalcFood();
+      if (!food || state.calcAmount <= 0) {
+        showToast('Ingresa una cantidad mayor a 0');
+        return;
+      }
+      addFoodToMeal(state.selectedDate, state.calcMeal, food, state.calcAmount);
+    }
+
+    function addFoodToMeal(dateStr, mealName, food, amount) {
+      const slot = MEAL_SLOTS.includes(mealName) ? mealName : 'Desayuno';
+      const qty = Math.max(0.01, Number(amount) || 1);
+      const m = calcMacrosForFood(food, qty);
+
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = { Desayuno: [], Almuerzo: [], Snacks: [] };
+      }
+      if (!Array.isArray(state.days[dateStr][slot])) {
+        state.days[dateStr][slot] = [];
+      }
+
+      state.days[dateStr][slot].push({
+        id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        foodId: food.id,
+        name: food.name,
+        amount: qty,
+        unit: food.unit || 'g',
+        cal: Number(m.cal.toFixed(1)),
+        carb: Number(m.carb.toFixed(1)),
+        prot: Number(m.prot.toFixed(1)),
+        fat: Number(m.fat.toFixed(1))
+      });
+
+      persistDays();
+      renderTodayView();
+      if (state.activeTab === 'analytics') renderAnalytics();
+      showToast(`Sumado a ${slot}: ${food.name}`);
+    }
+
+    function removeMealEntry(dateStr, mealName, entryId) {
+      const bucket = state.days[dateStr];
+      if (!bucket || !Array.isArray(bucket[mealName])) return;
+      bucket[mealName] = bucket[mealName].filter(item => item.id !== entryId);
+
+      // Si el día quedó completamente vacío, limpiamos su clave para que no cuente como día registrado
+      const totalItems = MEAL_SLOTS.reduce((acc, s) => acc + (bucket[s] ? bucket[s].length : 0), 0);
+      if (totalItems === 0) {
+        delete state.days[dateStr];
+      }
+
+      persistDays();
+      renderTodayView();
+      if (state.activeTab === 'analytics') renderAnalytics();
+      showToast('Registro eliminado');
+    }
+
+    // ==================== RENDERIZADO DE VISTA DIARIA ====================
+    function changeSelectedDate(delta) {
+      state.selectedDate = shiftDateStr(state.selectedDate, delta);
+      renderTodayView();
+    }
+
+    function onDatePickerChange(e) {
+      if (e.target.value) {
+        state.selectedDate = e.target.value;
+        renderTodayView();
+      }
+    }
+
+    function goToToday() {
+      state.selectedDate = getTodayStr();
+      renderTodayView();
+    }
+
+    function renderTodayView() {
+      const picker = document.getElementById('datePickerInput');
+      if (picker) picker.value = state.selectedDate;
+
+      const { slots, totals } = getDayTotals(state.selectedDate);
+      const g = state.goals;
+
+      const kcalConsumed = Math.round(totals.cal);
+      const kcalRem = g.kcal - kcalConsumed;
+
+      document.getElementById('todayKcalConsumed').textContent = kcalConsumed;
+      document.getElementById('todayKcalGoal').textContent = g.kcal;
+
+      const remLabel = document.getElementById('todayRemainingLabel');
+      const remVal = document.getElementById('todayKcalRemaining');
+      if (kcalRem >= 0) {
+        remLabel.textContent = 'Restantes';
+        remLabel.className = 'text-[11px] font-bold uppercase tracking-wider text-emerald-600';
+        remVal.textContent = `${kcalRem} kcal`;
+        remVal.className = 'text-xl font-extrabold text-emerald-700';
+      } else {
+        remLabel.textContent = 'Excedido';
+        remLabel.className = 'text-[11px] font-bold uppercase tracking-wider text-rose-600';
+        remVal.textContent = `+${Math.abs(kcalRem)} kcal`;
+        remVal.className = 'text-xl font-extrabold text-rose-700';
+      }
+
+      const kcalPct = g.kcal > 0 ? Math.min(100, (kcalConsumed / g.kcal) * 100) : 0;
+      document.getElementById('todayKcalBar').style.width = `${kcalPct}%`;
+
+      // Macros
+      document.getElementById('todayCarbText').textContent = `${fmtNum(totals.carb)} / ${g.carb}g`;
+      document.getElementById('todayProtText').textContent = `${fmtNum(totals.prot)} / ${g.prot}g`;
+      document.getElementById('todayFatText').textContent = `${fmtNum(totals.fat)} / ${g.fat}g`;
+
+      document.getElementById('todayCarbBar').style.width = `${g.carb > 0 ? Math.min(100, (totals.carb / g.carb) * 100) : 0}%`;
+      document.getElementById('todayProtBar').style.width = `${g.prot > 0 ? Math.min(100, (totals.prot / g.prot) * 100) : 0}%`;
+      document.getElementById('todayFatBar').style.width = `${g.fat > 0 ? Math.min(100, (totals.fat / g.fat) * 100) : 0}%`;
+
+      // Secciones de Desayuno, Almuerzo y Snacks
+      const container = document.getElementById('mealsSections');
+      if (!container) return;
+
+      const icons = {
+        Desayuno: 'fa-mug-saucer',
+        Almuerzo: 'fa-bowl-food',
+        Snacks: 'fa-apple-whole'
+      };
+
+      container.innerHTML = MEAL_SLOTS.map(slotName => {
+        const items = slots[slotName] || [];
+        const slotSum = sumEntries(items);
+
+        const itemsHtml = items.length
+          ? items.map(item => `
+              <div class="flex items-center justify-between gap-2 py-2 px-3 rounded-2xl bg-blush-50/70 border border-blush-100">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-blush-950 truncate">${escapeHtml(item.name)}</div>
+                  <div class="text-[11px] text-blush-600">
+                    ${fmtNum(item.amount)} ${escapeHtml(item.unit)} · <strong>${Math.round(item.cal)} kcal</strong> · C ${fmtNum(item.carb)}g · P ${fmtNum(item.prot)}g · G ${fmtNum(item.fat)}g
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="removeMealEntry('${state.selectedDate}', '${slotName}', '${item.id}')"
+                  aria-label="Eliminar ${escapeHtml(item.name)}"
+                  class="w-8 h-8 rounded-xl bg-white hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 transition">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
+              </div>
+            `).join('')
+          : `<p class="text-xs text-blush-400 italic py-1">Sin registros en ${slotName.toLowerCase()} todavía.</p>`;
+
+        return `
+          <div class="glass-card rounded-3xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-2xl bg-blush-100 text-blush-700 flex items-center justify-center">
+                  <i class="fa-solid ${icons[slotName]} text-xs"></i>
+                </span>
+                <div>
+                  <h2 class="text-sm font-extrabold text-blush-950">${slotName}</h2>
+                  <span class="text-[11px] font-semibold text-blush-500">
+                    ${Math.round(slotSum.cal)} kcal · C ${fmtNum(slotSum.carb)}g · P ${fmtNum(slotSum.prot)}g · G ${fmtNum(slotSum.fat)}g
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="quickFocusCalcForMeal('${slotName}')"
+                class="px-2.5 py-1.5 rounded-xl bg-blush-50 hover:bg-blush-100 border border-blush-200 text-blush-700 text-[11px] font-bold transition">
+                + Añadir
+              </button>
+            </div>
+            <div class="space-y-2">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickFocusCalcForMeal(mealName) {
+      state.calcMeal = mealName;
+      const mealSel = document.getElementById('calcMealSelect');
+      if (mealSel) mealSel.value = mealName;
+      setCalculatorOpen(true, true);
+      persistUi();
+      document.getElementById('calcToggleBtn')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // ==================== DESPENSA Y ALIMENTOS PERSONALIZADOS ====================
+    function renderPantry() {
+      const listEl = document.getElementById('pantryList');
+      if (!listEl) return;
+
+      const query = (document.getElementById('pantrySearchInput')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('pantryCategoryFilter')?.value || 'ALL';
+
+      const filtered = state.foods.filter(f => {
+        const matchCat = cat === 'ALL' || f.category === cat;
+        const matchName = !query || f.name.toLowerCase().includes(query) || f.category.toLowerCase().includes(query);
+        return matchCat && matchName;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 text-center space-y-1">
+            <p class="text-sm font-bold text-blush-900">No se encontraron alimentos</p>
+            <p class="text-xs text-blush-500">Prueba otro filtro o crea un alimento nuevo.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(f => `
+        <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold text-blush-950 truncate">${escapeHtml(f.name)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blush-100 text-blush-700">${escapeHtml(f.category)}</span>
+            </div>
+            <div class="text-[11px] text-blush-600 mt-0.5">
+              Base: ${fmtNum(f.basis)} ${escapeHtml(f.unit)} · <strong>${Math.round(f.cal)} kcal</strong> · C ${fmtNum(f.carb)}g · P ${fmtNum(f.prot)}g · G ${fmtNum(f.fat)}g
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onclick="selectFoodInCalcAndGoToday('${f.id}')"
+              title="Usar en calculadora"
+              class="px-2.5 py-1.5 rounded-xl bg-blush-600 text-white text-[11px] font-bold active:scale-95 transition">
+              Usar
+            </button>
+            <button
+              type="button"
+              onclick="editPantryFood('${f.id}')"
+              aria-label="Editar ${escapeHtml(f.name)}"
+              class="w-8 h-8 rounded-xl bg-blush-50 hover:bg-blush-100 text-blush-700 flex items-center justify-center transition">
+              <i class="fa-solid fa-pen text-xs"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectFoodInCalcAndGoToday(foodId) {
+      const food = state.foods.find(f => f.id === foodId);
+      if (!food) return;
+      state.calcFoodId = food.id;
+      state.calcAmount = Number(food.basis) || 1;
+      setCalculatorOpen(true, true);
+      persistUi();
+      populateCalcSelect();
+      switchTab('today');
+    }
+
+    function openCustomFoodForm() {
+      document.getElementById('editFoodId').value = '';
+      document.getElementById('customFoodFormTitle').textContent = 'Nuevo alimento en despensa';
+      document.getElementById('foodNameInput').value = '';
+      document.getElementById('foodCategoryInput').value = 'Proteínas';
+      document.getElementById('foodUnitInput').value = 'g';
+      document.getElementById('foodBasisInput').value = '100';
+      document.getElementById('foodKcalInput').value = '0';
+      document.getElementById('foodCarbInput').value = '0';
+      document.getElementById('foodProtInput').value = '0';
+      document.getElementById('foodFatInput').value = '0';
+      document.getElementById('customFoodModalBox').classList.remove('hidden');
+    }
+
+    function editPantryFood(foodId) {
+      const food = state.foods.find(f => f.id === foodId);
+      if (!food) return;
+      document.getElementById('editFoodId').value = food.id;
+      document.getElementById('customFoodFormTitle').textContent = 'Editar alimento';
+      document.getElementById('foodNameInput').value = food.name;
+      document.getElementById('foodCategoryInput').value = food.category || 'Proteínas';
+      document.getElementById('foodUnitInput').value = food.unit || 'g';
+      document.getElementById('foodBasisInput').value = food.basis || 100;
+      document.getElementById('foodKcalInput').value = food.cal || 0;
+      document.getElementById('foodCarbInput').value = food.carb || 0;
+      document.getElementById('foodProtInput').value = food.prot || 0;
+      document.getElementById('foodFatInput').value = food.fat || 0;
+      document.getElementById('customFoodModalBox').classList.remove('hidden');
+    }
+
+    function closeCustomFoodForm() {
+      document.getElementById('customFoodModalBox').classList.add('hidden');
+    }
+
+    function saveCustomFood() {
+      const editId = document.getElementById('editFoodId').value.trim();
+      const name = document.getElementById('foodNameInput').value.trim();
+      if (!name) {
+        showToast('Escribe el nombre del alimento');
+        return;
+      }
+
+      const category = document.getElementById('foodCategoryInput').value;
+      const unit = document.getElementById('foodUnitInput').value.trim() || 'g';
+      const basis = Math.max(0.1, Number(document.getElementById('foodBasisInput').value) || 100);
+      const cal = Math.max(0, Number(document.getElementById('foodKcalInput').value) || 0);
+      const carb = Math.max(0, Number(document.getElementById('foodCarbInput').value) || 0);
+      const prot = Math.max(0, Number(document.getElementById('foodProtInput').value) || 0);
+      const fat = Math.max(0, Number(document.getElementById('foodFatInput').value) || 0);
+
+      if (editId) {
+        state.foods = state.foods.map(f => f.id === editId
+          ? { ...f, name, category, unit, basis, cal, carb, prot, fat }
+          : f
+        );
+        showToast('Alimento actualizado');
+      } else {
+        const newFood = {
+          id: 'custom_' + Date.now(),
+          name,
+          category,
+          unit,
+          basis,
+          cal,
+          carb,
+          prot,
+          fat,
+          presets: [basis]
         };
+        state.foods.unshift(newFood);
+        state.calcFoodId = newFood.id;
+        state.calcAmount = basis;
+        showToast('Alimento agregado a la despensa');
+      }
 
-        const DEFAULT_GOALS = { kcal: 1630, carb: 160, prot: 125, fat: 54 };
-        const MEAL_CATEGORIES = ['Desayuno', 'Almuerzos', 'Snacks'];
-<!-- ... existing code ... -->
-        let state = {
-            activeTab: 'today',
-            selectedDate: getTodayISO(),
-            goals: { ...DEFAULT_GOALS },
-            foods: [],
-            days: {},
-            bodyLogs: [],
-            calcFoodId: null,
-            calcAmount: 100,
-            calcMeal: 'Desayuno',
-            calcExpanded: false,
-            analyticsRange: 'weekly'
-        };
-<!-- ... existing code ... -->
-        function loadState() {
-            try {
-                const savedGoals = localStorage.getItem(STORAGE_KEYS.GOALS);
-                if (savedGoals) {
-                    const parsedGoals = JSON.parse(savedGoals);
-                    state.goals = {
-                        kcal: Number(parsedGoals.kcal) || DEFAULT_GOALS.kcal,
-                        carb: Number(parsedGoals.carb) || DEFAULT_GOALS.carb,
-                        prot: Number(parsedGoals.prot) || DEFAULT_GOALS.prot,
-                        fat: Number(parsedGoals.fat) || DEFAULT_GOALS.fat
-                    };
-                }
+      persistFoods();
+      persistUi();
+      populateCalcSelect();
+      renderPantry();
+      closeCustomFoodForm();
+    }
 
-                const savedUi = localStorage.getItem(STORAGE_KEYS.UI);
-                if (savedUi) {
-                    const parsedUi = JSON.parse(savedUi);
-                    state.calcExpanded = Boolean(parsedUi.calcExpanded);
-                } else {
-                    // Inicia contraída por defecto para priorizar Desayuno, Almuerzos y Snacks en móvil
-                    state.calcExpanded = false;
-                }
-<!-- ... existing code ... -->
-        function saveUiPrefs() {
-            try {
-                localStorage.setItem(STORAGE_KEYS.UI, JSON.stringify({
-                    calcExpanded: Boolean(state.calcExpanded)
-                }));
-            } catch (err) {
-                console.error('Error guardando preferencias UI:', err);
-            }
+    // ==================== ANALÍTICAS SEMANALES Y MENSUALES (SOLO DATOS REALES) ====================
+    function setAnalyticsRange(range) {
+      state.analyticsRange = range === 'monthly' ? 'monthly' : 'weekly';
+      const wBtn = document.getElementById('rangeWeeklyBtn');
+      const mBtn = document.getElementById('rangeMonthlyBtn');
+      if (wBtn && mBtn) {
+        if (state.analyticsRange === 'weekly') {
+          wBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-blush-900 shadow-xs';
+          mBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition text-blush-700';
+        } else {
+          mBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white text-blush-900 shadow-xs';
+          wBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition text-blush-700';
+        }
+      }
+      renderAnalytics();
+    }
+
+    function renderAnalytics() {
+      const isMonthly = state.analyticsRange === 'monthly';
+      const windowDays = isMonthly ? 30 : 7;
+      const todayStr = getTodayStr();
+      const cutoffStr = shiftDateStr(todayStr, -(windowDays - 1));
+
+      document.getElementById('analyticsPeriodHint').textContent = isMonthly ? 'Últimos 30 días' : 'Últimos 7 días';
+      document.getElementById('analyticsGoalCarb').textContent = state.goals.carb;
+      document.getElementById('analyticsGoalProt').textContent = state.goals.prot;
+      document.getElementById('analyticsGoalFat').textContent = state.goals.fat;
+
+      // Recolectar únicamente fechas con registros reales dentro de la ventana
+      const loggedDates = Object.keys(state.days)
+        .filter(d => d >= cutoffStr && d <= todayStr)
+        .sort()
+        .reverse()
+        .map(d => {
+          const info = getDayTotals(d);
+          return info.hasLogs ? { date: d, totals: info.totals } : null;
+        })
+        .filter(Boolean);
+
+      const count = loggedDates.length;
+      document.getElementById('analyticsDaysCount').textContent = `${count} ${count === 1 ? 'día' : 'días'}`;
+
+      const listEl = document.getElementById('analyticsDaysList');
+
+      if (count === 0) {
+        document.getElementById('analyticsCompliancePct').textContent = '0%';
+        document.getElementById('analyticsAvgKcal').textContent = 'Prom: 0 kcal/día';
+        document.getElementById('analyticsAvgCarb').textContent = '0g';
+        document.getElementById('analyticsAvgProt').textContent = '0g';
+        document.getElementById('analyticsAvgFat').textContent = '0g';
+
+        listEl.innerHTML = `
+          <div class="glass-card rounded-3xl p-6 text-center space-y-1.5">
+            <i class="fa-regular fa-calendar-check text-2xl text-blush-400"></i>
+            <div class="text-sm font-extrabold text-blush-950">Sin registros aún</div>
+            <p class="text-xs text-blush-500">
+              Cuando registres tus comidas en la pestaña <strong>Hoy</strong>, aquí verás tu cumplimiento real ${isMonthly ? 'mensual' : 'semanal'} y promedios diarios.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      const sumAll = loggedDates.reduce((acc, item) => {
+        acc.cal += item.totals.cal;
+        acc.carb += item.totals.carb;
+        acc.prot += item.totals.prot;
+        acc.fat += item.totals.fat;
+        return acc;
+      }, { cal: 0, carb: 0, prot: 0, fat: 0 });
+
+      const avgCal = sumAll.cal / count;
+      const avgCarb = sumAll.carb / count;
+      const avgProt = sumAll.prot / count;
+      const avgFat = sumAll.fat / count;
+
+      // Cumplimiento calórico promedio (100% si el promedio está en o dentro del 100% de la meta; si excede, se mide proximidad proporcional)
+      const goalKcal = Math.max(1, state.goals.kcal);
+      const rawRatio = avgCal / goalKcal;
+      const compliancePct = rawRatio <= 1
+        ? Math.round(rawRatio * 100)
+        : Math.max(0, Math.round((1 - (rawRatio - 1)) * 100));
+
+      document.getElementById('analyticsCompliancePct').textContent = `${compliancePct}%`;
+      document.getElementById('analyticsAvgKcal').textContent = `Prom: ${Math.round(avgCal)} kcal/día`;
+      document.getElementById('analyticsAvgCarb').textContent = `${fmtNum(avgCarb)}g`;
+      document.getElementById('analyticsAvgProt').textContent = `${fmtNum(avgProt)}g`;
+      document.getElementById('analyticsAvgFat').textContent = `${fmtNum(avgFat)}g`;
+
+      listEl.innerHTML = loggedDates.map(row => {
+        const dayKcal = Math.round(row.totals.cal);
+        const dayPct = Math.round((dayKcal / goalKcal) * 100);
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-blush-950">${row.date}</div>
+              <div class="text-[11px] text-blush-600">
+                C ${fmtNum(row.totals.carb)}g · P ${fmtNum(row.totals.prot)}g · G ${fmtNum(row.totals.fat)}g
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-extrabold text-blush-700">${dayKcal} / ${goalKcal} kcal</div>
+              <div class="text-[10px] font-bold text-blush-500">${dayPct}% meta</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== PERFIL, MINIATURA, PESO/MEDIDAS Y RESPALDO ====================
+    function applyAvatarImages() {
+      const hImg = document.getElementById('headerAvatarImg');
+      const pImg = document.getElementById('profileAvatarImg');
+      const src = state.avatarUrl || PRIMARY_AVATAR_FILE;
+      if (hImg) {
+        hImg.dataset.fallbackApplied = '';
+        hImg.src = src;
+      }
+      if (pImg) {
+        pImg.dataset.fallbackApplied = '';
+        pImg.src = src;
+      }
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        if (typeof ev.target.result === 'string') {
+          state.avatarUrl = ev.target.result;
+          persistAvatar();
+          applyAvatarImages();
+          showToast('Miniatura actualizada');
+        }
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function resetAvatarToDefault() {
+      state.avatarUrl = PRIMARY_AVATAR_FILE;
+      localStorage.removeItem(STORAGE_NS.AVATAR);
+      applyAvatarImages();
+      showToast('Miniatura original restaurada');
+    }
+
+    function updateHeaderGoalSummary() {
+      const el = document.getElementById('headerGoalSummary');
+      if (el) {
+        el.textContent = `${state.goals.kcal} kcal · ${state.goals.carb}g C · ${state.goals.prot}g P · ${state.goals.fat}g G`;
+      }
+    }
+
+    function renderProfile() {
+      applyAvatarImages();
+      document.getElementById('goalKcalInput').value = state.goals.kcal;
+      document.getElementById('goalCarbInput').value = state.goals.carb;
+      document.getElementById('goalProtInput').value = state.goals.prot;
+      document.getElementById('goalFatInput').value = state.goals.fat;
+
+      const bodyDate = document.getElementById('bodyDateInput');
+      if (bodyDate && !bodyDate.value) bodyDate.value = getTodayStr();
+
+      renderWeightChart();
+      renderBodyLogs();
+    }
+
+    function saveGoalsFromProfile() {
+      const kcal = Number(document.getElementById('goalKcalInput').value);
+      const carb = Number(document.getElementById('goalCarbInput').value);
+      const prot = Number(document.getElementById('goalProtInput').value);
+      const fat = Number(document.getElementById('goalFatInput').value);
+
+      if (!kcal || kcal < 500) {
+        showToast('Ingresa una meta de calorías válida');
+        return;
+      }
+
+      state.goals = {
+        kcal: Math.round(kcal),
+        carb: Math.max(0, Number(carb) || 0),
+        prot: Math.max(0, Number(prot) || 0),
+        fat: Math.max(0, Number(fat) || 0)
+      };
+      persistGoals();
+      updateHeaderGoalSummary();
+      renderTodayView();
+      showToast('Metas de Aleja guardadas');
+    }
+
+    function addBodyLog() {
+      const date = document.getElementById('bodyDateInput').value || getTodayStr();
+      const weightVal = document.getElementById('bodyWeightInput').value;
+      const waistVal = document.getElementById('bodyWaistInput').value;
+      const hipVal = document.getElementById('bodyHipInput').value;
+      const armVal = document.getElementById('bodyArmInput').value;
+      const legVal = document.getElementById('bodyLegInput').value;
+
+      const hasAny = [weightVal, waistVal, hipVal, armVal, legVal].some(v => v !== '' && Number(v) > 0);
+      if (!hasAny) {
+        showToast('Ingresa al menos tu peso o una medida');
+        return;
+      }
+
+      const entry = {
+        id: 'body_' + Date.now(),
+        date,
+        weight: weightVal !== '' ? Number(weightVal) : null,
+        waist: waistVal !== '' ? Number(waistVal) : null,
+        hip: hipVal !== '' ? Number(hipVal) : null,
+        arm: armVal !== '' ? Number(armVal) : null,
+        leg: legVal !== '' ? Number(legVal) : null
+      };
+
+      state.bodyLogs.push(entry);
+      state.bodyLogs.sort((a, b) => a.date.localeCompare(b.date));
+      persistBodyLogs();
+
+      ['bodyWeightInput', 'bodyWaistInput', 'bodyHipInput', 'bodyArmInput', 'bodyLegInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      renderWeightChart();
+      renderBodyLogs();
+      showToast('Progreso corporal guardado');
+    }
+
+    function deleteBodyLog(id) {
+      state.bodyLogs = state.bodyLogs.filter(item => item.id !== id);
+      persistBodyLogs();
+      renderWeightChart();
+      renderBodyLogs();
+      showToast('Registro eliminado');
+    }
+
+    function renderWeightChart() {
+      const box = document.getElementById('weightChartBox');
+      if (!box) return;
+
+      const weightPoints = state.bodyLogs.filter(b => typeof b.weight === 'number' && !Number.isNaN(b.weight));
+      if (weightPoints.length < 2) {
+        box.innerHTML = `
+          <div class="text-xs font-bold text-blush-800">Tendencia de peso</div>
+          <p class="text-[11px] text-blush-500 mt-0.5">
+            ${weightPoints.length === 0
+              ? 'Aún no hay registros de peso. Agrega al menos dos fechas para ver la curva.'
+              : `Último peso: ${fmtNum(weightPoints[0].weight)} kg (${weightPoints[0].date}). Agrega otro registro para ver la tendencia.`}
+          </p>
+        `;
+        return;
+      }
+
+      const w = 320;
+      const h = 110;
+      const pad = 16;
+      const vals = weightPoints.map(p => p.weight);
+      const minV = Math.min(...vals) - 0.5;
+      const maxV = Math.max(...vals) + 0.5;
+      const span = Math.max(0.5, maxV - minV);
+
+      const coords = weightPoints.map((p, idx) => {
+        const x = pad + (idx / (weightPoints.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((p.weight - minV) / span) * (h - pad * 2);
+        return { x, y, p };
+      });
+
+      const polylinePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const circles = coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#db4892" stroke="#ffffff" stroke-width="1.5"/>`).join('');
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-xs font-extrabold text-blush-900 mb-1">
+          <span>Tendencia de peso (kg)</span>
+          <span class="text-blush-600">${fmtNum(weightPoints[weightPoints.length - 1].weight)} kg</span>
+        </div>
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-28 overflow-visible">
+          <polyline fill="none" stroke="#db4892" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}"/>
+          ${circles}
+        </svg>
+      `;
+    }
+
+    function renderBodyLogs() {
+      const list = document.getElementById('bodyLogsList');
+      if (!list) return;
+
+      if (!state.bodyLogs.length) {
+        list.innerHTML = `
+          <p class="text-xs text-blush-400 italic text-center py-2">
+            Sin registros de peso o medidas todavía.
+          </p>
+        `;
+        return;
+      }
+
+      const ordered = [...state.bodyLogs].reverse();
+      list.innerHTML = ordered.map(item => {
+        const parts = [];
+        if (item.weight != null) parts.push(`<strong>${fmtNum(item.weight)} kg</strong>`);
+        if (item.waist != null) parts.push(`Cintura ${fmtNum(item.waist)} cm`);
+        if (item.hip != null) parts.push(`Cadera ${fmtNum(item.hip)} cm`);
+        if (item.arm != null) parts.push(`Brazo ${fmtNum(item.arm)} cm`);
+        if (item.leg != null) parts.push(`Pierna ${fmtNum(item.leg)} cm`);
+
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-white/85 border border-blush-100">
+            <div>
+              <div class="text-[11px] font-extrabold text-blush-900">${item.date}</div>
+              <div class="text-xs text-blush-700">${parts.join(' · ')}</div>
+            </div>
+            <button
+              type="button"
+              onclick="deleteBodyLog('${item.id}')"
+              aria-label="Eliminar registro de ${item.date}"
+              class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 transition">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== RESPALDO Y RESTAURACIÓN JSON ====================
+    function buildBackupObject() {
+      return {
+        app: 'My Food',
+        owner: 'Aleja',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        goals: state.goals,
+        foods: state.foods,
+        days: state.days,
+        bodyLogs: state.bodyLogs,
+        avatarUrl: state.avatarUrl
+      };
+    }
+
+    function refreshBackupTextarea() {
+      const area = document.getElementById('backupJsonArea');
+      if (area) area.value = JSON.stringify(buildBackupObject(), null, 2);
+    }
+
+    function openBackupModal(mode = 'export') {
+      const modal = document.getElementById('backupModal');
+      const area = document.getElementById('backupJsonArea');
+      if (mode === 'export' || !area.value.trim()) {
+        refreshBackupTextarea();
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (mode === 'import' && area) {
+        area.value = '';
+        area.focus();
+      }
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backupModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function downloadJsonBackup() {
+      try {
+        const jsonStr = JSON.stringify(buildBackupObject(), null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `my-food-aleja-${getTodayStr()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Respaldo JSON descargado');
+      } catch (err) {
+        console.error('Error exportando JSON:', err);
+        showToast('No se pudo descargar el JSON');
+      }
+    }
+
+    function copyJsonBackup() {
+      const jsonStr = JSON.stringify(buildBackupObject(), null, 2);
+      const area = document.getElementById('backupJsonArea');
+      if (area) area.value = jsonStr;
+
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = jsonStr;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        helper.setSelectionRange(0, helper.value.length);
+        const copied = document.execCommand('copy');
+        document.body.removeChild(helper);
+        if (copied) {
+          showToast('JSON copiado al portapapeles');
+          return;
+        }
+      } catch (e) {
+        console.warn('execCommand fallback:', e);
+      }
+      openBackupModal('export');
+      showToast('JSON listo para copiar');
+    }
+
+    function onBackupFileSelected(e) {
+      const file = e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const area = document.getElementById('backupJsonArea');
+        if (area && typeof ev.target.result === 'string') {
+          area.value = ev.target.result;
+          showToast('Archivo JSON cargado');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function importJsonFromArea() {
+      const area = document.getElementById('backupJsonArea');
+      if (!area || !area.value.trim()) {
+        showToast('Pega o carga un JSON válido');
+        return;
+      }
+
+      try {
+        const data = JSON.parse(area.value.trim());
+        if (!data || typeof data !== 'object') {
+          showToast('JSON no válido');
+          return;
         }
 
-        function setCalculatorExpanded(expanded, persist = true) {
-            state.calcExpanded = Boolean(expanded);
-            const panel = document.getElementById('tactileCalcPanel');
-            const btn = document.getElementById('toggleCalcBtn');
-            const chevron = document.getElementById('calcChevronIcon');
-            if (panel) {
-                panel.classList.toggle('is-open', state.calcExpanded);
-            }
-            if (btn) {
-                btn.setAttribute('aria-expanded', state.calcExpanded ? 'true' : 'false');
-            }
-            if (chevron) {
-                chevron.style.transform = state.calcExpanded ? 'rotate(180deg)' : 'rotate(0deg)';
-            }
-            updateCalcSummaryBadge();
-            if (persist) {
-                saveUiPrefs();
-            }
+        if (data.goals && typeof data.goals === 'object') {
+          state.goals = {
+            kcal: Number(data.goals.kcal) > 0 ? Number(data.goals.kcal) : DEFAULT_GOALS.kcal,
+            carb: Number(data.goals.carb) >= 0 ? Number(data.goals.carb) : DEFAULT_GOALS.carb,
+            prot: Number(data.goals.prot) >= 0 ? Number(data.goals.prot) : DEFAULT_GOALS.prot,
+            fat: Number(data.goals.fat) >= 0 ? Number(data.goals.fat) : DEFAULT_GOALS.fat
+          };
+          persistGoals();
         }
 
-        function toggleCalculatorPanel() {
-            setCalculatorExpanded(!state.calcExpanded, true);
+        if (Array.isArray(data.foods) && data.foods.length > 0) {
+          state.foods = data.foods;
+          persistFoods();
         }
 
-        function updateCalcSummaryBadge() {
-            const badge = document.getElementById('calcSummaryBadge');
-            if (!badge) return;
-            const food = getSelectedCalcFood();
-            const res = computeFoodMacros(food, state.calcAmount);
-            if (!state.calcExpanded) {
-                badge.textContent = `${Math.round(res.cal)} kcal · Toca para abrir`;
-            } else {
-                badge.textContent = `${Math.round(res.cal)} kcal · Toca para cerrar`;
-            }
-        }
-<!-- ... existing code ... -->
-        function updateCalcDisplay() {
-            const food = getSelectedCalcFood();
-            if (!food) return;
-
-            const unitLabel = document.getElementById('calcUnitLabel');
-            if (unitLabel) unitLabel.textContent = food.unit || 'g';
-
-            const amountInput = document.getElementById('calcAmountInput');
-            if (amountInput && document.activeElement !== amountInput) {
-                amountInput.value = state.calcAmount;
-            }
-
-            const res = computeFoodMacros(food, state.calcAmount);
-            const setText = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = val;
-            };
-
-            setText('calcResKcal', Math.round(res.cal));
-            setText('calcResProt', `${formatMacroNum(res.prot)}g`);
-            setText('calcResCarb', `${formatMacroNum(res.carb)}g`);
-            setText('calcResFat', `${formatMacroNum(res.fat)}g`);
-
-            updateCalcSummaryBadge();
-        }
-<!-- ... existing code ... -->
-        // ==================== RESPALDO Y RESTAURACIÓN JSON ====================
-        function buildJsonBackupPayload() {
-            return {
-                app: 'My Food',
-                version: 1,
-                exportedAt: new Date().toISOString(),
-                goals: state.goals,
-                foods: state.foods,
-                days: state.days,
-                bodyLogs: state.bodyLogs,
-                ui: { calcExpanded: state.calcExpanded }
-            };
+        if (data.days && typeof data.days === 'object') {
+          state.days = data.days;
+          persistDays();
         }
 
-        function refreshBackupTextarea() {
-            const textarea = document.getElementById('backupJsonTextarea');
-            if (!textarea) return;
-            textarea.value = JSON.stringify(buildJsonBackupPayload(), null, 2);
+        if (Array.isArray(data.bodyLogs)) {
+          state.bodyLogs = data.bodyLogs;
+          persistBodyLogs();
         }
 
-        function openBackupModal(mode = 'export') {
-            const modal = document.getElementById('backupModal');
-            if (!modal) return;
-            const textarea = document.getElementById('backupJsonTextarea');
-            if (textarea && (mode === 'export' || !textarea.value.trim())) {
-                refreshBackupTextarea();
-            }
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            if (mode === 'import' && textarea) {
-                setTimeout(() => textarea.focus(), 60);
-            }
+        if (typeof data.avatarUrl === 'string' && data.avatarUrl.trim()) {
+          state.avatarUrl = data.avatarUrl;
+          persistAvatar();
         }
 
-        function closeBackupModal() {
-            const modal = document.getElementById('backupModal');
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
+        updateHeaderGoalSummary();
+        applyAvatarImages();
+        populateCalcSelect();
+        renderTodayView();
+        renderPantry();
+        renderAnalytics();
+        renderProfile();
+        closeBackupModal();
+        showToast('Respaldo de Aleja restaurado');
+      } catch (err) {
+        console.error('Error importando JSON:', err);
+        showToast('Error al leer el JSON');
+      }
+    }
 
-        function downloadJsonBackup() {
-            try {
-                const jsonStr = JSON.stringify(buildJsonBackupPayload(), null, 2);
-                const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const stamp = getTodayISO();
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = `my-food-respaldo-${stamp}.json`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
-                showToast('Respaldo JSON descargado');
-            } catch (err) {
-                console.error('Error descargando JSON:', err);
-                showToast('No se pudo descargar el archivo');
-            }
-        }
+    function handleResetAllDataClick() {
+      const btn = document.getElementById('resetAllDataBtn');
+      if (!state.resetArmed) {
+        state.resetArmed = true;
+        if (btn) btn.textContent = 'Toca de nuevo para confirmar';
+        setTimeout(() => {
+          state.resetArmed = false;
+          if (btn) btn.textContent = 'Borrar registros';
+        }, 3500);
+        return;
+      }
 
-        function copyJsonBackupToClipboard() {
-            try {
-                const jsonStr = JSON.stringify(buildJsonBackupPayload(), null, 2);
-                const textarea = document.getElementById('backupJsonTextarea');
-                if (textarea) textarea.value = jsonStr;
+      state.resetArmed = false;
+      state.days = {};
+      state.bodyLogs = [];
+      persistDays();
+      persistBodyLogs();
+      if (btn) btn.textContent = 'Borrar registros';
+      renderTodayView();
+      renderAnalytics();
+      renderProfile();
+      showToast('Registros diarios y corporales limpiados');
+    }
 
-                const helper = document.createElement('textarea');
-                helper.value = jsonStr;
-                helper.setAttribute('readonly', '');
-                helper.style.position = 'fixed';
-                helper.style.left = '-9999px';
-                document.body.appendChild(helper);
-                helper.select();
-                helper.setSelectionRange(0, helper.value.length);
-                const ok = document.execCommand('copy');
-                document.body.removeChild(helper);
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-                if (ok) {
-                    showToast('JSON copiado al portapapeles');
-                } else {
-                    openBackupModal('export');
-                    showToast('JSON listo para copiar manualmente');
-                }
-            } catch (err) {
-                console.error('Error copiando JSON:', err);
-                openBackupModal('export');
-                showToast('Abre el modal para copiar el JSON');
-            }
-        }
-
-        function handleBackupFileUpload(event) {
-            const file = event.target && event.target.files && event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const textarea = document.getElementById('backupJsonTextarea');
-                if (textarea && typeof e.target.result === 'string') {
-                    textarea.value = e.target.result;
-                    showToast('Archivo JSON cargado en el cuadro');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        function restoreJsonFromTextarea() {
-            const textarea = document.getElementById('backupJsonTextarea');
-            if (!textarea) return;
-            const raw = textarea.value.trim();
-            if (!raw) {
-                showToast('Pega o carga un JSON antes de restaurar');
-                return;
-            }
-
-            try {
-                const parsed = JSON.parse(raw);
-                if (!parsed || typeof parsed !== 'object') {
-                    showToast('El formato JSON no es válido');
-                    return;
-                }
-
-                if (parsed.goals && typeof parsed.goals === 'object') {
-                    state.goals = {
-                        kcal: Number(parsed.goals.kcal) || DEFAULT_GOALS.kcal,
-                        carb: Number(parsed.goals.carb) || DEFAULT_GOALS.carb,
-                        prot: Number(parsed.goals.prot) || DEFAULT_GOALS.prot,
-                        fat: Number(parsed.goals.fat) || DEFAULT_GOALS.fat
-                    };
-                    localStorage.setItem(STORAGE_KEYS.GOALS, JSON.stringify(state.goals));
-                }
-
-                if (Array.isArray(parsed.foods) && parsed.foods.length > 0) {
-                    state.foods = parsed.foods;
-                    localStorage.setItem(STORAGE_KEYS.FOODS, JSON.stringify(state.foods));
-                }
-
-                if (parsed.days && typeof parsed.days === 'object') {
-                    state.days = parsed.days;
-                    localStorage.setItem(STORAGE_KEYS.DAYS, JSON.stringify(state.days));
-                }
-
-                if (Array.isArray(parsed.bodyLogs)) {
-                    state.bodyLogs = parsed.bodyLogs;
-                    localStorage.setItem(STORAGE_KEYS.BODY, JSON.stringify(state.bodyLogs));
-                }
-
-                if (parsed.ui && typeof parsed.ui.calcExpanded === 'boolean') {
-                    state.calcExpanded = parsed.ui.calcExpanded;
-                    saveUiPrefs();
-                }
-
-                populateCalculatorFoodSelect(true);
-                setCalculatorExpanded(state.calcExpanded, false);
-                renderAll();
-                closeBackupModal();
-                showToast('Datos restaurados con éxito');
-            } catch (err) {
-                console.error('Error al restaurar JSON:', err);
-                showToast('JSON inválido: revisa el texto pegado');
-            }
-        }
-
-        // ==================== INICIALIZACIÓN ====================
-        window.addEventListener('DOMContentLoaded', () => {
-            try {
-                loadState();
-                populateCalculatorFoodSelect(true);
-                setCalculatorExpanded(state.calcExpanded, false);
-                renderAll();
-            } catch (err) {
-                console.error('Error al iniciar My Food:', err);
-                showToast('Error al cargar los datos iniciales');
-            }
-        });
+    // ==================== INICIALIZACIÓN ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAllFromStorage();
+      applyAvatarImages();
+      updateHeaderGoalSummary();
+      populateCalcSelect();
+      setCalculatorOpen(state.calcExpanded, false);
+      renderTodayView();
+    });
+  </script>
+</body>
+</html>
